@@ -63,8 +63,8 @@ It replaces the user's current mod, *Yet Another Repair Garage* (CET/Lua, Nexus 
 
 - Doors, hood, trunk: `VehicleComponentPS.GetDoorState(EVehicleDoor.*) == VehicleDoorState.Detached` — **verified in game 2026-12-01** (shot-off hood reported Detached; in-place repair does not bring it back).
 - Glass: **verified 2026-12-01** — a broken window's `window_*` `PhysicalMeshComponent` reports `IsEnabled() == false`; `DestructionResetGlass` turns it back on. So glass is detected and repaired in place, **no swap**.
-- Flat tyre: `GetFlatTireIndex() != -1`, fixed in place (verified).
-- Bumpers: **likely signal, unconfirmed** — on a car with its front bumper shot off, the `bumper_f_*` physical mesh component was absent from the vehicle's component list (an intact car of another model had `bumper_f_01`). Needs a clean-vs-damaged probe on the same car.
+- Flat tyre: `GetFlatTireIndex() != -1`. Fixing it in place works **until save/load: the flat comes back** (verified 2026-12-01; health and dents stayed fixed, no Vanguard tyre activity in the log). So a **flat tyre triggers the swap**.
+- Bumpers and other detachables: each model's `Vehicle_Record.Destruction().DetachableParts()` lists its parts with their component names. A part whose components are all absent or off has fallen off → swap. Seen in game: shot-off front bumper's `bumper_f_*` components vanished from the car. Pending one clean-vs-damaged probe to confirm on the same car.
 - **Rule if a part can't be detected**: check whether in-place repair restores it. If in-place restores it → no swap needed for it. If not and it can't be detected → swap whenever the car's damage is above a threshold where such parts typically fall off (e.g. health < 50 %), and say so to the user before shipping.
 - **C. Wait for real (leave the car, come back later)** — rejected for v1: needs the on-foot path and NPC/prop work.
 

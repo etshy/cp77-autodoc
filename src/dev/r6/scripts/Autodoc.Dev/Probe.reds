@@ -46,6 +46,26 @@ public static exec func AutodocProbe(gi: GameInstance) -> Void {
     }
   }
   AutodocLog.Info("probe: bumpers present:" + (StrLen(bumpers) > 0 ? bumpers : " none"));
+
+  // The model's detachable parts (from its destruction record) and their status.
+  let present: array<CName>;
+  for c in vehicle.GetComponents() {
+    if c.IsEnabled() { ArrayPush(present, c.GetName()); }
+  }
+  let record = TweakDBInterface.GetVehicleRecord(vehicle.GetRecordID());
+  if IsDefined(record) && IsDefined(record.Destruction()) {
+    let parts: array<wref<VehicleDetachablePart_Record>>;
+    record.Destruction().DetachableParts(parts);
+    AutodocLog.Info("probe: detachable parts in record: " + IntToString(ArraySize(parts)));
+    for part in parts {
+      let names = "";
+      for n in part.Components() { names += " " + NameToString(n); }
+      AutodocLog.Info("probe: part " + NameToString(part.Name())
+        + (AutodocDamageScanner.IsPartMissing(part.Components(), present) ? " MISSING" : " ok") + " :" + names);
+    }
+  } else {
+    AutodocLog.Info("probe: no destruction record for this model");
+  }
   let wheels = vehicle as WheeledObject;
   if IsDefined(wheels) {
     AutodocLog.Info("probe: flatTireIndex=" + IntToString(wheels.GetFlatTireIndex()));

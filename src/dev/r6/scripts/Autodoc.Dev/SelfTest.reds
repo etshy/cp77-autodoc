@@ -74,7 +74,12 @@ public func AutodocSelfTestDamage(t: ref<AutodocTest>) -> Void {
   let dentsAndFlat = AutodocDamage.Make(0.6, 0, 1, 0);
   AutodocDamageScanner.Classify(dentsAndFlat);
   t.Eq("damage.dentsAndFlat.undamaged", dentsAndFlat.IsUndamaged(), false);
-  t.Eq("damage.dentsAndFlat.needsSwap", dentsAndFlat.needsSwap, false);
+  // A flat tyre comes back after save/load when fixed in place (verified 2026-12-01): swap.
+  t.Eq("damage.dentsAndFlat.needsSwap", dentsAndFlat.needsSwap, true);
+
+  let dentsOnly = AutodocDamage.Make(0.6, 0, 0, 0);
+  AutodocDamageScanner.Classify(dentsOnly);
+  t.Eq("damage.dentsOnly.needsSwap", dentsOnly.needsSwap, false);
 
   // Broken glass is fixed in place (verified in game), so it never forces a swap.
   let glass = AutodocDamage.Make(1.0, 0, 0, 2);
@@ -86,4 +91,13 @@ public func AutodocSelfTestDamage(t: ref<AutodocTest>) -> Void {
   t.Eq("damage.isGlassPart.windowShadow", AutodocDamageScanner.IsGlassPart(n"window_fr_shadow"), false);
   t.Eq("damage.isGlassPart.sticker", AutodocDamageScanner.IsGlassPart(n"window_fr_sticker_01"), false);
   t.Eq("damage.isGlassPart.door", AutodocDamageScanner.IsGlassPart(n"door_fl_a"), false);
+
+  // A detachable part is missing when none of its components is present and on.
+  let present: array<CName> = [n"bumper_b_01", n"door_fl_a", n"window_fr"];
+  let bumperF: array<CName> = [n"bumper_f_01", n"bumper_f_shadow"];
+  let bumperB: array<CName> = [n"bumper_b_01", n"bumper_b_shadow"];
+  let noComponents: array<CName>;
+  t.Eq("damage.partMissing.gone", AutodocDamageScanner.IsPartMissing(bumperF, present), true);
+  t.Eq("damage.partMissing.partlyThere", AutodocDamageScanner.IsPartMissing(bumperB, present), false);
+  t.Eq("damage.partMissing.emptyDefinition", AutodocDamageScanner.IsPartMissing(noComponents, present), false);
 }
