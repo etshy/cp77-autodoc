@@ -46,6 +46,12 @@ public func AutodocRepairInPlace() -> Void {
 
   let wheels = vehicle as WheeledObject;
   if IsDefined(wheels) {
+    if wheels.GetFlatTireIndex() != -1 {
+      let system = AutodocSystem.Get(vehicle.GetGame());
+      if IsDefined(system) {
+        system.MarkTyresRepaired(vehicle.GetRecordID());
+      }
+    }
     let t = 0u;
     while t < 4u {
       wheels.ToggleBrokenTire(t, false);

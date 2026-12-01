@@ -116,3 +116,19 @@ public func AutodocSelfTestPartMemory(t: ref<AutodocTest>, system: ref<AutodocSy
   system.ForgetPart(key);
   t.Eq("partMemory.forgotten", system.KnowsPart(key), false);
 }
+
+// Task 4: tyre-repair memory (re-applied on load until a real puncture).
+public func AutodocSelfTestTyreMemory(t: ref<AutodocTest>, system: ref<AutodocSystem>) -> Void {
+  let car = t"Autodoc.Test.car";
+  system.ClearTyresRepaired(car);
+  t.Eq("tyreMemory.unmarked", system.AreTyresRepaired(car), false);
+  system.MarkTyresRepaired(car);
+  system.MarkTyresRepaired(car);
+  t.Eq("tyreMemory.marked", system.AreTyresRepaired(car), true);
+  t.Eq("tyreMemory.otherCar", system.AreTyresRepaired(t"Autodoc.Test.other"), false);
+  system.ClearTyresRepaired(car);
+  t.Eq("tyreMemory.cleared", system.AreTyresRepaired(car), false);
+  // Break events right after a car loads are the game restoring old damage, not new damage.
+  t.Eq("tyreMemory.puncture.duringLoad", AutodocTyres.IsRealPuncture(10.0, 12.0), false);
+  t.Eq("tyreMemory.puncture.later", AutodocTyres.IsRealPuncture(10.0, 30.0), true);
+}
