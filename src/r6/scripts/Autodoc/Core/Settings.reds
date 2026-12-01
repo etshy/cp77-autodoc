@@ -27,7 +27,7 @@ public class AutodocSettings {
   @runtimeProperty("ModSettings.step", "1")
   @runtimeProperty("ModSettings.min", "3")
   @runtimeProperty("ModSettings.max", "20")
-  public let haggleTechRequired: Int32 = 10;
+  public let haggleTechRequired: Int32 = 12;
 
   @runtimeProperty("ModSettings.mod", "Autodoc")
   @runtimeProperty("ModSettings.category", "Repair")

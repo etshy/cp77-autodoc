@@ -72,7 +72,7 @@ It replaces the user's current mod, *Yet Another Repair Garage* (CET/Lua, Nexus 
 2. Choices appear (wording is the builder's to polish, in Night City voice):
    ```
    ▸ Repair vehicle — €$4,200
-   ▸ [Technical Ability 10] "I know what's wrong with it. Cut me a deal."
+   ▸ [Technical Ability 12] "I know what's wrong with it. Cut me a deal."
    ▸ Leave
    ```
    - Undamaged car: a single line, *"Nothing to fix"* (plus Leave).
@@ -112,7 +112,7 @@ It replaces the user's current mod, *Yet Another Repair Garage* (CET/Lua, Nexus 
 - **Vanguard Auto damage persistence**: Vanguard's code is sealed (compiled RED4ext plugin + encrypted resources), so it can't be read or hooked by name. Test first (repair → save → reload → resummon). If it re-applies damage, stop and bring it to the user; don't build a workaround (e.g. re-repair on every spawn) without their OK. Vanguard is not a dependency.
 - **State that must survive the swap**: CrystalCoat paint/livery (expected to persist, since it's stored per garage vehicle — verify in game). Radio station and lights: nice-to-have restore. **Hide the prompt when the car has any passenger** (companion/hangout mods) so the swap never has to handle NPCs.
   Damage factor = missing health % **plus** a surcharge for each detached part, broken glass and flat tyre — a car at 100 % health but missing a door must still cost something and must not show "Nothing to fix".
-- **Haggle**: Technical Ability threshold ~10, **25 % off**, once per visit.
+- **Haggle**: Technical Ability threshold 12 (user, 2026-12-01), **25 % off**, once per visit.
 - **Prompt hidden** while in combat, wanted by police (heat), or during scripted/quest driving.
 - **Fallback** if the teleport is refused 10 times even with V inside: leave V driving the fresh car where it is; on fade-in show a short line, e.g. *"Parked it out front for you, choom."* Money is still taken (the car *is* fully repaired).
 - Tunables (markup, haggle %, threshold, time skip) exposed via **Mod Settings** if cheap to do; otherwise constants in one place.
