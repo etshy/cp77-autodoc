@@ -1,0 +1,157 @@
+# Autodoc — "a ripperdoc for your ride"
+
+Design for a Cyberpunk 2077 (game 2.5) mod: immersive, paid vehicle repair at garage bays around Night City.
+Status: **approved by the user 2026-12-01** (with the swap-only-when-needed, modded-car and Vortex additions); locations still being scouted by the user.
+
+## Intent
+
+Repairing your car should feel like part of the game, not a mod: pull into a mechanic's bay, a native dialogue-style choice pops up, you pay, the screen fades, and your ride comes back **fully** fixed — every missing door, broken window and flat tyre.
+
+It replaces the user's current mod, *Yet Another Repair Garage* (CET/Lua, Nexus 29809), whose problems are: you must **wait several seconds** before you can confirm, its menus don't look native, and it **grants Engineering XP** for a repair you paid someone else to do.
+
+## Goals
+
+- Native-looking interaction choices, indistinguishable from vanilla dialogue choices, including the vanilla **skill-check** look.
+- Immediate confirm — no timers before you can choose.
+- Price driven by how damaged the car actually is.
+- A full repair that restores detached parts.
+- Rock-solid stability: no crashes, no leftover state, cheap at runtime.
+
+## Non-goals (for v1)
+
+- Mechanic NPCs or on-foot interaction (planned later: "C" path — driver's seat now, on-foot later).
+- Tuning/upgrades, selling cars, insurance.
+- Any map editing (no opening garages, no new collision). Bays sit **in front of** real garages.
+
+## Anti-goals (fails even if it "works")
+
+- V left standing beside an empty spot, or the car left 40 m away with no explanation.
+- Paying and receiving a car that's still missing parts.
+- Any prompt for cars V doesn't own.
+- Engineering XP for repairs.
+- Breaking or fighting with Vanguard Auto (the user's car-dealer/insurance/persistence mod).
+
+## Decided by the user
+
+| Topic | Decision |
+|---|---|
+| Name | **Autodoc** — "a ripperdoc for your ride" |
+| Where the prompt appears | From the **driver's seat**, stopped in a bay. On-foot/mechanic NPC later. |
+| Confirm | Native interaction choice, instant. No waiting timer. |
+| Haggling | Extra choice gated by **Technical Ability**, vanilla skill-check style; lowers the price. |
+| XP | None. |
+| On confirm | **Fade to black** + repair sounds + in-game clock advances (~1 h), then fade back in. |
+| Repair scope | **Full result every time**: health, body, glass, tyres, and detached doors/hood/trunk/bumpers. |
+| How full repair is done | **Only swap when needed.** If parts are missing (detached doors/hood/trunk/bumpers, and anything else in-place can't restore), **swap** the wreck for a fresh copy (approach B). Otherwise **repair in place** (health, dents, glass if restorable, tyres) — no swap. Player sees the same flow either way. |
+| Modded cars | **Must work** with mod-added cars (TweakXL/ArchiveXL vehicles bought via dealer mods), as long as they're in V's garage. Unknown models priced by vehicle class. |
+| Installation | **Through Vortex** (Nexus "Mod Manager Download"). |
+| Unowned cars (stolen, borrowed, quest) | **Nothing at all** — no prompt, no refusal line, script ignores them. |
+| Locations | **The user's own picks** (being scouted), bays **in front of** garages, vanilla map only. Not Yet Another Repair Garage's list. |
+| Yet Another Repair Garage | User disables it while using Autodoc. |
+| Vehicles | **Cars and motorcycles.** Bikes go through the same bays and swap; they need their own in-game tests and their own damage/pricing model (no doors/glass). |
+| Release | **Public release on Nexus.** Bays in an editable data file (other people will add bays), Mod Settings menu, localization-ready strings, and **our own** car-value table (do not copy Yet Another Repair Garage's). |
+| Finding bays | **World map + minimap pins** with a vanilla service-style icon, like shops. |
+| Tech stack | **redscript + Codeware** (TweakXL/ArchiveXL if useful). No CET at runtime, no RED4ext C++. |
+
+## Approaches considered (full repair)
+
+- **A. Repair in place only** — vanilla repair event, deformation/glass reset, tyre reset, door state reset. *Verified in game: restores health only; detached doors/hood/glass never come back* (the game has no "reattach part" function; detached parts become separate physics debris). Rejected: violates the "fully fixed" goal.
+- **B. Swap in a fresh copy behind the fade** — **chosen when parts are missing**. Verified working in game (details below).
+- **A + B combined** (user's call): A when it's enough, B only when something is missing. Fewer swaps = fewer risks (traffic-state spawns, mod interactions).
+
+### Detecting "needs a swap"
+
+- Doors, hood, trunk: `VehicleComponentPS.GetDoorState(EVehicleDoor.*) == VehicleDoorState.Detached` (API confirmed in vanilla scripts; the probe was written but its console output never showed — re-verify).
+- Bumpers, glass, other detachables: **detection method unknown** — spike it (candidates: destruction anim inputs like `bumper_f_destruction`, glass/destruction records, Codeware component/visibility checks on the part meshes).
+- **Rule if a part can't be detected**: check whether in-place repair restores it. If in-place restores it → no swap needed for it. If not and it can't be detected → swap whenever the car's damage is above a threshold where such parts typically fall off (e.g. health < 50 %), and say so to the user before shipping.
+- **C. Wait for real (leave the car, come back later)** — rejected for v1: needs the on-foot path and NPC/prop work.
+
+## The player-facing flow
+
+1. V drives an **owned** car into a bay and comes to a stop.
+2. Choices appear (wording is the builder's to polish, in Night City voice):
+   ```
+   ▸ Repair vehicle — €$4,200
+   ▸ [Technical Ability 10] "I know what's wrong with it. Cut me a deal."
+   ▸ Leave
+   ```
+   - Undamaged car: a single line, *"Nothing to fix"* (plus Leave).
+   - Can't afford: the repair line is shown **greyed out**, like an unaffordable vendor item.
+   - Tech check below threshold: shown greyed, like vanilla failed checks. Usable **once per visit**; on success the price line updates.
+3. Confirm → money removed → fade to black, repair sounds, clock +~1 h → swap (invisible) → fade in, V in the driver's seat of a perfect car, in the bay.
+4. Leaving the bay or driving off hides the prompt.
+
+## Verified technical facts (from in-game spikes, `spike/` folder)
+
+- In-place repair can't restore detached parts (see approach A).
+- **Swap recipe that works** (whole thing ≈ 3 s):
+  1. Instant unmount of V (`UnmountingRequest`, `isInstant`).
+  2. `VehicleSystem.DespawnPlayerVehicle(Cast<GarageVehicleID>(recordID))`.
+  3. `VehicleSystem.SpawnPlayerVehicle(type, recordID, false)` — succeeds, no cooldown hit.
+  4. The fresh car has a **different EntityID**; catch it with Codeware `Entity/Attached` + `EntityTarget.RecordID(recordID)`.
+  5. It spawns 30–60 m away on a road and starts the vanilla summon drive.
+  6. **Teleport must happen with V already mounted** (planned order: mount V first, then teleport car+V). Reason: if the fresh car lands in **traffic physics state** (seen: `traffic=true, speed=0` near enclosed spots), teleports are silently ignored; a player-driven car is never in traffic state. *The mount-first version compiles but has not been run in game yet.*
+  7. Teleport target Z **+0.25 m** (vanilla does this), retry every 0.5 s until within 2 m horizontally; summon AI typically undoes the first 1–2 attempts.
+- Only works for cars in V's garage (`VehicleSystem.IsVehiclePlayerUnlocked(recordID)`) — matches the "unowned = nothing" decision.
+- Vanguard Auto re-recognises the fresh car (`status=INSURED`), no errors across ~6 swaps.
+
+## Constraints
+
+- Game 2.5. Installed and relied on: RED4ext, redscript, Codeware, TweakXL, ArchiveXL, Mod Settings, CET (dev only).
+- Heavily modded install (150+ script mods). Use `@wrapMethod`, never `@replaceMethod`; prefix all global names; don't declare natives another mod may also declare.
+- Performance: no per-frame work. Bay proximity checks only while V is driving, on a `DelaySystem` timer (~0.5 s), plain distance math against a short list.
+- Stability: re-validate every entity reference after each delay (`IsDefined`), never keep strong refs to world entities, clean up on session end / load / death / fast travel. A failed step must leave V either in a car or on foot safely — never stuck.
+- **Deployment rule:** nothing is copied into the game folder without the user's go-ahead, and only while the game is closed. Compile-check first in an isolated folder (see Workflow).
+
+## Proposals the builder should treat as decided unless the user objects
+
+(My calls, stated to the user, not explicitly confirmed.)
+
+- **Price** = car value × damage factor × markup (start ~0.75). Car value from our own per-model table (built from vanilla data such as the game's vehicle dealer prices / vehicle class, never copied from another mod), fallback value by vehicle class for unknown models (mod cars).
+- **Choice hub while mounted**: vanilla already shows dialogue choices while V sits in a car (quest scenes), so the mounted hub is the expected path. If the spike shows it can't be done, fall back to a vanilla-style "hold [key] — Autodoc" prompt that opens the same choices once stopped. Moving to the on-foot path is **not** an acceptable fallback for v1 without asking the user.
+- **Vanguard Auto damage persistence**: Vanguard's code is sealed (compiled RED4ext plugin + encrypted resources), so it can't be read or hooked by name. Test first (repair → save → reload → resummon). If it re-applies damage, stop and bring it to the user; don't build a workaround (e.g. re-repair on every spawn) without their OK. Vanguard is not a dependency.
+- **State that must survive the swap**: CrystalCoat paint/livery (expected to persist, since it's stored per garage vehicle — verify in game). Radio station and lights: nice-to-have restore. **Hide the prompt when the car has any passenger** (companion/hangout mods) so the swap never has to handle NPCs.
+  Damage factor = missing health % **plus** a surcharge for each detached part, broken glass and flat tyre — a car at 100 % health but missing a door must still cost something and must not show "Nothing to fix".
+- **Haggle**: Technical Ability threshold ~10, **25 % off**, once per visit.
+- **Prompt hidden** while in combat, wanted by police (heat), or during scripted/quest driving.
+- **Fallback** if the teleport is refused 10 times even with V inside: leave V driving the fresh car where it is; on fade-in show a short line, e.g. *"Parked it out front for you, choom."* Money is still taken (the car *is* fully repaired).
+- Tunables (markup, haggle %, threshold, time skip) exposed via **Mod Settings** if cheap to do; otherwise constants in one place.
+
+## Left to the builder
+
+- How the native choice hub is driven (interaction/dialog choice hub via blackboard vs Codeware helpers) — **the look is the requirement**, the mechanism is free. Spike it early; it's the main remaining unknown.
+- Localization approach, sound choice for the repair, exact fade/time-skip API.
+- Module/file layout, naming, whether TweakXL records are used.
+- "Stopped" definition (speed threshold + dwell time) and bay radius (~4 m suggested).
+- Bay data file format (TweakXL records vs JSON via a Codeware/RedFileSystem reader) and the mappin icon choice.
+- Motorcycle damage factor details (health + flat tyres; no doors/glass).
+
+## Open items
+
+- **Locations:** user is scouting with `tools/get-spot-coordinates.md`; coordinates come from CET's `scripting.log` (`[AutodocSpot]` lines). Each bay needs one in-game check.
+- **Vanguard damage persistence:** Vanguard logs "damage marked for <car>". Must verify after an Autodoc repair: save → reload → resummon, the car stays perfect. If Vanguard re-applies damage, find its hook or notify it.
+- **Mount-first teleport** not yet run in game (see fact 6).
+- **Motorcycle swap** not yet tested (the bike seat slot may differ from `seat_front_left`).
+- **CrystalCoat persistence** across the swap not yet verified.
+- **Missing-part detection** for bumpers/glass (see "Detecting needs a swap").
+- **Modded cars** not yet tested.
+- One spike run showed the car 8.5 m from the bay 3 s after mounting — probably the user driving off; recheck in the real build.
+
+## Modded cars
+
+- Dealer-mod cars (TweakXL/ArchiveXL records) that V owns are normal player vehicles: `IsVehiclePlayerUnlocked`, despawn/spawn by record ID, and `Entity/Attached` by record ID should all work the same. **Must be tested with at least two mod cars** the user owns (e.g. a dealer-mod Supra/Evo) — mod cars sometimes have incomplete destruction/door setups.
+- Never assume vanilla-only record names; anything keyed by model falls back by vehicle class/type.
+
+## Packaging for Vortex / Nexus
+
+- Release = a `.zip` whose root mirrors the game folder, e.g. `r6\scripts\Autodoc\*.reds`, `r6\tweaks\Autodoc\*.yaml` (+ `archive\pc\mod\Autodoc.archive(.xl)` only if assets are added). Vortex's Cyberpunk extension deploys that layout with no installer script.
+- Requirements listed on the Nexus page (and in a README): RED4ext, redscript, Codeware, TweakXL, Mod Settings (+ ArchiveXL if used). Vortex users install those from Nexus too.
+- **During development**, prefer handing the user a build `.zip` to install through Vortex (keeps their install Vortex-managed and needs no direct writes to the game folder). Direct copies only with the user's go-ahead and the game closed.
+- A build script in the repo produces the zip; spike files (`r6\scripts\AutodocSpike\`) must never ship and must be removed from the user's install before testing the real mod.
+
+## Workflow notes
+
+- Vanilla script sources: `<game>\tools\redmod\scripts` (read these, don't guess APIs).
+- Compile-check: `<game>\engine\tools\scc.exe -compile <dir> -customCacheDir <dir> -outputCacheFile <file>` in a scratch folder containing a copy of `r6\cache\final.redscripts`, the mod's `.reds`, and Codeware's `.reds` from `red4ext\plugins\Codeware\Scripts`. On failure scc shows a **Windows popup** — it is not the game.
+- redscript gotchas met so far: `cb` is reserved; `FTLog` doesn't reach the CET console — declare `native func LogChannel(channel: CName, text: script_ref<String>)`; stat pools take `Cast<StatsObjectID>(entityID)`.
+- Game path: `H:\SteamLibrary\steamapps\common\Cyberpunk 2077`. Spike files currently in `r6\scripts\AutodocSpike\` — remove before shipping.
