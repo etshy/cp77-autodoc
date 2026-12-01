@@ -15,6 +15,7 @@ public static exec func AutodocSelfTest(gi: GameInstance) -> Void {
   t.Eq("settings.debugLogging.default", s.debugLogging, false);
   t.Eq("text.name", AutodocText.Get("Autodoc-Name"), "Autodoc");
   AutodocSelfTestBays(t);
+  AutodocSelfTestDamage(t);
   t.Summary();
 }
 

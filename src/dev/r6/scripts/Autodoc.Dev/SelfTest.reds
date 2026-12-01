@@ -58,3 +58,21 @@ public func AutodocSelfTestBays(t: ref<AutodocTest>) -> Void {
   let none: array<AutodocBay>;
   t.Eq("bays.find.empty", AutodocBays.FindAt(none, new Vector4(0.0, 0.0, 0.0, 1.0)), -1);
 }
+
+// Task 4: damage classification (hand-built, no vehicle).
+public func AutodocSelfTestDamage(t: ref<AutodocTest>) -> Void {
+  let clean = AutodocDamage.Make(1.0, 0, 0, 0);
+  AutodocDamageScanner.Classify(clean);
+  t.Eq("damage.clean.undamaged", clean.IsUndamaged(), true);
+  t.Eq("damage.clean.needsSwap", clean.needsSwap, false);
+
+  let missingPart = AutodocDamage.Make(1.0, 1, 0, 0);
+  AutodocDamageScanner.Classify(missingPart);
+  t.Eq("damage.missingPart.undamaged", missingPart.IsUndamaged(), false);
+  t.Eq("damage.missingPart.needsSwap", missingPart.needsSwap, true);
+
+  let dentsAndFlat = AutodocDamage.Make(0.6, 0, 1, 0);
+  AutodocDamageScanner.Classify(dentsAndFlat);
+  t.Eq("damage.dentsAndFlat.undamaged", dentsAndFlat.IsUndamaged(), false);
+  t.Eq("damage.dentsAndFlat.needsSwap", dentsAndFlat.needsSwap, false);
+}

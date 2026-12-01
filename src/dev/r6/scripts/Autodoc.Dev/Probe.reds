@@ -1,0 +1,67 @@
+// DEV ONLY: console probes for damage research. Global module so CET sees them.
+import Autodoc.*
+
+func AutodocDevCar(gi: GameInstance) -> wref<VehicleObject> {
+  let player = GetPlayer(gi);
+  let vehicle: wref<VehicleObject>;
+  if !IsDefined(player) || !VehicleComponent.GetVehicle(gi, player, vehicle) {
+    AutodocLog.Info("probe: not in a vehicle");
+    return null;
+  }
+  return vehicle;
+}
+
+func AutodocDevSummary(gi: GameInstance, vehicle: wref<VehicleObject>) -> Void {
+  let d = AutodocDamageScanner.Scan(gi, vehicle);
+  AutodocLog.Info("probe: " + TDBID.ToStringDEBUG(vehicle.GetRecordID())
+    + " health=" + FloatToStringPrec(d.health, 3)
+    + " detached=" + IntToString(d.detachedParts)
+    + " flat=" + IntToString(d.flatTyres)
+    + " glass=" + IntToString(d.brokenGlass)
+    + " needsSwap=" + BoolToString(d.needsSwap)
+    + " undamaged=" + BoolToString(d.IsUndamaged()));
+}
+
+// CET console: Game.AutodocProbe() — sit in the car. Dumps everything that might
+// reveal a missing bumper or broken glass. Run once on a clean car, once damaged.
+public static exec func AutodocProbe(gi: GameInstance) -> Void {
+  let vehicle = AutodocDevCar(gi);
+  if !IsDefined(vehicle) { return; }
+  AutodocDevSummary(gi, vehicle);
+
+  let ps = vehicle.GetVehiclePS();
+  let i = 0;
+  while i < EnumInt(EVehicleDoor.count) {
+    let door = IntEnum<EVehicleDoor>(i);
+    AutodocLog.Info("probe: door " + EnumValueToString("EVehicleDoor", Cast<Int64>(i))
+      + " state=" + EnumValueToString("VehicleDoorState", Cast<Int64>(EnumInt(ps.GetDoorState(door))))
+      + " window=" + EnumValueToString("EVehicleWindowState", Cast<Int64>(EnumInt(ps.GetWindowState(door)))));
+    i += 1;
+  }
+  let wheels = vehicle as WheeledObject;
+  if IsDefined(wheels) {
+    AutodocLog.Info("probe: flatTireIndex=" + IntToString(wheels.GetFlatTireIndex()));
+  }
+
+  // Every component; mesh ones with the fields a broken/missing part could change.
+  for c in vehicle.GetComponents() {
+    let line = "probe: comp " + NameToString(c.GetName()) + " [" + NameToString(c.GetClassName()) + "] on=" + BoolToString(c.IsEnabled());
+    let mesh = c as MeshComponent;
+    if IsDefined(mesh) {
+      line += " app=" + NameToString(mesh.meshAppearance) + " chunks=" + ToString(mesh.chunkMask)
+        + " scale=" + FloatToStringPrec(mesh.visualScale.X, 2);
+    }
+    AutodocLog.Info(line);
+  }
+  AutodocLog.Info("probe: end");
+}
+
+// CET console: Game.AutodocRepairHere() — in-place repair of the car V sits in.
+public static exec func AutodocRepairHere(gi: GameInstance) -> Void {
+  let vehicle = AutodocDevCar(gi);
+  if !IsDefined(vehicle) { return; }
+  AutodocLog.Info("repair: before");
+  AutodocDevSummary(gi, vehicle);
+  AutodocInPlaceRepair.Apply(gi, vehicle);
+  AutodocLog.Info("repair: applied (health updates a moment later; run Game.AutodocProbe() to recheck)");
+}
