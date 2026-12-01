@@ -7,6 +7,7 @@
 Autodoc.Bays.list:
   $type: array:TweakDBID
   $value:
+    - Autodoc.Bays.kabuki_hidden1
     - Autodoc.Bays.northside_hiddencanal
     - Autodoc.Bays.northside1
     - Autodoc.Bays.northside2
@@ -62,3 +63,13 @@ Autodoc.Bays.northside4.yaw:
 Autodoc.Bays.northside4.nameKey:
   $type: String
   $value: Autodoc-Bay-northside4
+
+Autodoc.Bays.kabuki_hidden1.position:
+  $type: Vector3
+  $value: { x: -959.81, y: 1929.07, z: 41.5 }
+Autodoc.Bays.kabuki_hidden1.yaw:
+  $type: Float
+  $value: -3.5
+Autodoc.Bays.kabuki_hidden1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-kabuki_hidden1
