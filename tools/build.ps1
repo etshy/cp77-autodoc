@@ -1,5 +1,6 @@
 # Build Vortex-installable zips into dist/.
-#   dist/Autodoc-dev.zip        release files + dev-only scripts (logging, self-test, probe)
+#   dist/Autodoc-dev-<stamp>.zip  release files + dev-only scripts (unique name so Vortex
+#                                 never keeps an older copy; older dev zips are removed)
 #   dist/Autodoc-<Version>.zip  release files only
 # Zip root mirrors the game folder (r6\scripts\Autodoc\..., r6\tweaks\Autodoc\...),
 # so Vortex "Install From File" places everything correctly.
@@ -35,7 +36,8 @@ function New-AutodocZip([string]$zipName, [bool]$withDev) {
     }
 }
 
-New-AutodocZip 'Autodoc-dev.zip' $true
+Get-ChildItem $dist -Filter 'Autodoc-dev*.zip' | Remove-Item -Force
+New-AutodocZip "Autodoc-dev-$(Get-Date -Format 'MMdd-HHmm').zip" $true
 New-AutodocZip "Autodoc-$Version.zip" $false
 
 # Guard: the release zip must never contain dev-only scripts.
