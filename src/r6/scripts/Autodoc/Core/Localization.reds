@@ -1,0 +1,28 @@
+module Autodoc
+import Codeware.Localization.*
+
+public class AutodocLocalizationProvider extends ModLocalizationProvider {
+  public func GetPackage(language: CName) -> ref<ModLocalizationPackage> {
+    switch language {
+      case n"en-us": return new AutodocEnglish();
+      default: return null;
+    }
+  }
+
+  public func GetFallback() -> CName {
+    return n"en-us";
+  }
+}
+
+// Keys are prefixed "Autodoc-". Later tasks add their own lines here.
+public class AutodocEnglish extends ModLocalizationPackage {
+  protected func DefineTexts() -> Void {
+    this.Text("Autodoc-Name", "Autodoc");
+  }
+}
+
+public abstract class AutodocText {
+  public static func Get(key: String) -> String {
+    return LocalizationSystem.GetInstance(GetGameInstance()).GetText(key);
+  }
+}
