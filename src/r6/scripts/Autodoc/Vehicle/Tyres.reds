@@ -91,3 +91,18 @@ protected cb func OnToggleBrokenTireEvent(evt: ref<VehicleToggleBrokenTireEvent>
   }
   return result;
 }
+
+// Also re-apply when V gets into a car Autodoc repaired (the flat can come back
+// just from walking away, without any load; seen 2026-12-01).
+@wrapMethod(VehicleComponent)
+protected cb func OnVehicleFinishedMountingEvent(evt: ref<VehicleFinishedMountingEvent>) -> Bool {
+  let result = wrappedMethod(evt);
+  let vehicle = this.GetVehicle();
+  if evt.isMounting && IsDefined(vehicle) && vehicle.IsPlayerVehicle() && vehicle.IsPlayerMounted() {
+    let system = AutodocSystem.Get(vehicle.GetGame());
+    if IsDefined(system) && system.AreTyresRepaired(vehicle.GetRecordID()) && AutodocTyres.FixAll(vehicle) {
+      AutodocLog.Info("tyres: re-applied repair on entering " + TDBID.ToStringDEBUG(vehicle.GetRecordID()));
+    }
+  }
+  return result;
+}
