@@ -75,4 +75,15 @@ public func AutodocSelfTestDamage(t: ref<AutodocTest>) -> Void {
   AutodocDamageScanner.Classify(dentsAndFlat);
   t.Eq("damage.dentsAndFlat.undamaged", dentsAndFlat.IsUndamaged(), false);
   t.Eq("damage.dentsAndFlat.needsSwap", dentsAndFlat.needsSwap, false);
+
+  // Broken glass is fixed in place (verified in game), so it never forces a swap.
+  let glass = AutodocDamage.Make(1.0, 0, 0, 2);
+  AutodocDamageScanner.Classify(glass);
+  t.Eq("damage.glass.undamaged", glass.IsUndamaged(), false);
+  t.Eq("damage.glass.needsSwap", glass.needsSwap, false);
+
+  t.Eq("damage.isGlassPart.window", AutodocDamageScanner.IsGlassPart(n"window_fr"), true);
+  t.Eq("damage.isGlassPart.windowShadow", AutodocDamageScanner.IsGlassPart(n"window_fr_shadow"), false);
+  t.Eq("damage.isGlassPart.sticker", AutodocDamageScanner.IsGlassPart(n"window_fr_sticker_01"), false);
+  t.Eq("damage.isGlassPart.door", AutodocDamageScanner.IsGlassPart(n"door_fl_a"), false);
 }

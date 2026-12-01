@@ -51,9 +51,23 @@ public abstract class AutodocDamageScanner {
       d.flatTyres = 1;
     }
 
-    // Bumpers and glass: no known signal yet (Task 4 research, see spec).
+    // Broken glass: the window's physical mesh is switched off (verified in game).
+    // DestructionResetGlass switches it back on, so glass never needs a swap.
+    for c in vehicle.GetComponents() {
+      if !c.IsEnabled() && IsDefined(c as PhysicalMeshComponent) && AutodocDamageScanner.IsGlassPart(c.GetName()) {
+        d.brokenGlass += 1;
+      }
+    }
+
+    // Bumpers: no confirmed signal yet (Task 4 research, see spec).
     AutodocDamageScanner.Classify(d);
     return d;
+  }
+
+  // Window glass parts are named window_*; their shadows and stickers are not glass.
+  public static func IsGlassPart(name: CName) -> Bool {
+    let s = NameToString(name);
+    return StrBeginsWith(s, "window") && !StrContains(s, "shadow") && !StrContains(s, "sticker");
   }
 
   public static func Classify(d: ref<AutodocDamage>) -> Void {

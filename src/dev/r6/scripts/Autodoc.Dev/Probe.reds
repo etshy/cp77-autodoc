@@ -38,6 +38,14 @@ public static exec func AutodocProbe(gi: GameInstance) -> Void {
       + " window=" + EnumValueToString("EVehicleWindowState", Cast<Int64>(EnumInt(ps.GetWindowState(door)))));
     i += 1;
   }
+  let bumpers = "";
+  for c in vehicle.GetComponents() {
+    let n = NameToString(c.GetName());
+    if StrBeginsWith(n, "bumper") && IsDefined(c as PhysicalMeshComponent) {
+      bumpers += " " + n + (c.IsEnabled() ? "" : "(off)");
+    }
+  }
+  AutodocLog.Info("probe: bumpers present:" + (StrLen(bumpers) > 0 ? bumpers : " none"));
   let wheels = vehicle as WheeledObject;
   if IsDefined(wheels) {
     AutodocLog.Info("probe: flatTireIndex=" + IntToString(wheels.GetFlatTireIndex()));

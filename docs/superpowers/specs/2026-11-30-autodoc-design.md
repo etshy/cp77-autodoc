@@ -61,8 +61,10 @@ It replaces the user's current mod, *Yet Another Repair Garage* (CET/Lua, Nexus 
 
 ### Detecting "needs a swap"
 
-- Doors, hood, trunk: `VehicleComponentPS.GetDoorState(EVehicleDoor.*) == VehicleDoorState.Detached` (API confirmed in vanilla scripts; the probe was written but its console output never showed — re-verify).
-- Bumpers, glass, other detachables: **detection method unknown** — spike it (candidates: destruction anim inputs like `bumper_f_destruction`, glass/destruction records, Codeware component/visibility checks on the part meshes).
+- Doors, hood, trunk: `VehicleComponentPS.GetDoorState(EVehicleDoor.*) == VehicleDoorState.Detached` — **verified in game 2026-12-01** (shot-off hood reported Detached; in-place repair does not bring it back).
+- Glass: **verified 2026-12-01** — a broken window's `window_*` `PhysicalMeshComponent` reports `IsEnabled() == false`; `DestructionResetGlass` turns it back on. So glass is detected and repaired in place, **no swap**.
+- Flat tyre: `GetFlatTireIndex() != -1`, fixed in place (verified).
+- Bumpers: **likely signal, unconfirmed** — on a car with its front bumper shot off, the `bumper_f_*` physical mesh component was absent from the vehicle's component list (an intact car of another model had `bumper_f_01`). Needs a clean-vs-damaged probe on the same car.
 - **Rule if a part can't be detected**: check whether in-place repair restores it. If in-place restores it → no swap needed for it. If not and it can't be detected → swap whenever the car's damage is above a threshold where such parts typically fall off (e.g. health < 50 %), and say so to the user before shipping.
 - **C. Wait for real (leave the car, come back later)** — rejected for v1: needs the on-foot path and NPC/prop work.
 
@@ -133,7 +135,7 @@ It replaces the user's current mod, *Yet Another Repair Garage* (CET/Lua, Nexus 
 - **Mount-first teleport** not yet run in game (see fact 6).
 - **Motorcycle swap** not yet tested (the bike seat slot may differ from `seat_front_left`).
 - **CrystalCoat persistence** across the swap not yet verified.
-- **Missing-part detection** for bumpers/glass (see "Detecting needs a swap").
+- **Missing-part detection** for bumpers (glass and doors/hood/trunk done; see "Detecting needs a swap").
 - **Modded cars** not yet tested.
 - One spike run showed the car 8.5 m from the bay 3 s after mounting — probably the user driving off; recheck in the real build.
 
