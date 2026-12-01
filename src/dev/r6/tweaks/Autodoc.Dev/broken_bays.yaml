@@ -1,0 +1,15 @@
+# DEV ONLY: two deliberately bad bays. Game.AutodocBays() must log both as skipped.
+Autodoc.Bays.list:
+  - !append Autodoc.Bays.devNoPosition
+  - !append Autodoc.Bays.devZeroRadius
+
+Autodoc.Bays.devNoPosition.yaw:
+  $type: Float
+  $value: 0.0
+
+Autodoc.Bays.devZeroRadius.position:
+  $type: Vector3
+  $value: { x: 0.0, y: 0.0, z: 0.0 }
+Autodoc.Bays.devZeroRadius.radius:
+  $type: Float
+  $value: 0.0

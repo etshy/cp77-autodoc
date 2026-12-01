@@ -14,5 +14,20 @@ public static exec func AutodocSelfTest(gi: GameInstance) -> Void {
   t.Eq("settings.showMappins.default", s.showMappins, true);
   t.Eq("settings.debugLogging.default", s.debugLogging, false);
   t.Eq("text.name", AutodocText.Get("Autodoc-Name"), "Autodoc");
+  AutodocSelfTestBays(t);
   t.Summary();
+}
+
+// CET console: Game.AutodocBays() — lists loaded bays and which one V is in.
+public static exec func AutodocBays(gi: GameInstance) -> Void {
+  let bays = AutodocBays.Load();
+  AutodocLog.Info("bays loaded: " + IntToString(ArraySize(bays)));
+  for bay in bays {
+    AutodocLog.Info("  " + TDBID.ToStringDEBUG(bay.id) + " \"" + AutodocText.Get(bay.nameKey) + "\" at "
+      + FloatToStringPrec(bay.position.X, 2) + ", " + FloatToStringPrec(bay.position.Y, 2) + ", " + FloatToStringPrec(bay.position.Z, 2)
+      + " yaw " + FloatToStringPrec(bay.yaw, 1) + " radius " + FloatToStringPrec(bay.radius, 1));
+  }
+  let player = GetPlayer(gi);
+  let index = AutodocBays.FindAt(bays, player.GetWorldPosition());
+  AutodocLog.Info(index >= 0 ? "V is in bay " + TDBID.ToStringDEBUG(bays[index].id) : "V is not in any bay");
 }

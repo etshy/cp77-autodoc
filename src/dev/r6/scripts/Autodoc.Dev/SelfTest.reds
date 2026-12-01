@@ -39,3 +39,22 @@ public class AutodocTest {
     }
   }
 }
+
+// Task 3: nearest-bay lookup, built in code (no TweakDB).
+public func AutodocSelfTestBays(t: ref<AutodocTest>) -> Void {
+  let a = new AutodocBay(t"Autodoc.Test.a", "", new Vector4(0.0, 0.0, 0.0, 1.0), 0.0, 4.0);
+  let b = new AutodocBay(t"Autodoc.Test.b", "", new Vector4(4.0, 0.0, 0.0, 1.0), 0.0, 4.0);
+  let one: array<AutodocBay>;
+  ArrayPush(one, a);
+  t.Eq("bays.find.centre", AutodocBays.FindAt(one, new Vector4(0.0, 0.0, 0.0, 1.0)), 0);
+  t.Eq("bays.find.inside", AutodocBays.FindAt(one, new Vector4(3.0, 0.0, 0.0, 1.0)), 0);
+  t.Eq("bays.find.outside", AutodocBays.FindAt(one, new Vector4(5.0, 0.0, 0.0, 1.0)), -1);
+  t.Eq("bays.find.heightIgnored", AutodocBays.FindAt(one, new Vector4(0.0, 0.0, 3.0, 1.0)), 0);
+  let two: array<AutodocBay>;
+  ArrayPush(two, a);
+  ArrayPush(two, b);
+  // 3 m from A, 1 m from B: nearest wins.
+  t.Eq("bays.find.nearestOfOverlap", AutodocBays.FindAt(two, new Vector4(3.0, 0.0, 0.0, 1.0)), 1);
+  let none: array<AutodocBay>;
+  t.Eq("bays.find.empty", AutodocBays.FindAt(none, new Vector4(0.0, 0.0, 0.0, 1.0)), -1);
+}

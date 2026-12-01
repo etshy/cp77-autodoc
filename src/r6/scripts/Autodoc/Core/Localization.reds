@@ -18,6 +18,11 @@ public class AutodocLocalizationProvider extends ModLocalizationProvider {
 public class AutodocEnglish extends ModLocalizationPackage {
   protected func DefineTexts() -> Void {
     this.Text("Autodoc-Name", "Autodoc");
+    this.Text("Autodoc-Bay-northside_hiddencanal", "Northside Hidden Canal");
+    this.Text("Autodoc-Bay-northside1", "Northside 1");
+    this.Text("Autodoc-Bay-northside2", "Northside 2");
+    this.Text("Autodoc-Bay-northside3", "Northside 3");
+    this.Text("Autodoc-Bay-northside4", "Northside 4");
   }
 }
 

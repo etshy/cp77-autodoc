@@ -25,6 +25,7 @@ Copy-Item (Join-Path $game 'r6\cache\final.redscripts') $cache
 $deps = @{
     'Codeware'    = Join-Path $game 'red4ext\plugins\Codeware\Scripts'
     'ModSettings' = Join-Path $game 'red4ext\plugins\mod_settings'
+    'TweakXL'     = Join-Path $game 'red4ext\plugins\TweakXL\Scripts'
 }
 foreach ($name in $deps.Keys) {
     $dest = Join-Path $scripts "_deps\$name"

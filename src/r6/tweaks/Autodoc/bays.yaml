@@ -1,0 +1,64 @@
+# Autodoc repair bays. Position = where the car stands, yaw = heading in degrees.
+# Other mods can add bays: define Autodoc.Bays.<id>.position (Vector3), .yaw (Float),
+# optional .radius (Float, default 4.0) and .nameKey (String), then append the id:
+#   Autodoc.Bays.list:
+#     - !append Autodoc.Bays.<id>
+
+Autodoc.Bays.list:
+  $type: array:TweakDBID
+  $value:
+    - Autodoc.Bays.northside_hiddencanal
+    - Autodoc.Bays.northside1
+    - Autodoc.Bays.northside2
+    - Autodoc.Bays.northside3
+    - Autodoc.Bays.northside4
+
+Autodoc.Bays.northside_hiddencanal.position:
+  $type: Vector3
+  $value: { x: -503.46, y: 2387.49, z: 44.01 }
+Autodoc.Bays.northside_hiddencanal.yaw:
+  $type: Float
+  $value: 41.9
+Autodoc.Bays.northside_hiddencanal.nameKey:
+  $type: String
+  $value: Autodoc-Bay-northside_hiddencanal
+
+Autodoc.Bays.northside1.position:
+  $type: Vector3
+  $value: { x: -1890.95, y: 2680.1, z: 7.41 }
+Autodoc.Bays.northside1.yaw:
+  $type: Float
+  $value: 145.0
+Autodoc.Bays.northside1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-northside1
+
+Autodoc.Bays.northside2.position:
+  $type: Vector3
+  $value: { x: -780.4, y: 2387.56, z: 54.15 }
+Autodoc.Bays.northside2.yaw:
+  $type: Float
+  $value: -78.2
+Autodoc.Bays.northside2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-northside2
+
+Autodoc.Bays.northside3.position:
+  $type: Vector3
+  $value: { x: -658.83, y: 2501.33, z: 54.18 }
+Autodoc.Bays.northside3.yaw:
+  $type: Float
+  $value: -41.6
+Autodoc.Bays.northside3.nameKey:
+  $type: String
+  $value: Autodoc-Bay-northside3
+
+Autodoc.Bays.northside4.position:
+  $type: Vector3
+  $value: { x: -516.79, y: 2434.84, z: 56.79 }
+Autodoc.Bays.northside4.yaw:
+  $type: Float
+  $value: -134.3
+Autodoc.Bays.northside4.nameKey:
+  $type: String
+  $value: Autodoc-Bay-northside4
