@@ -78,3 +78,23 @@ public static exec func AutodocReloadLook2(gi: GameInstance) -> Void {
   back.original = original;
   GameInstance.GetDelaySystem(gi).DelayCallback(back, 1.5, false);
 }
+
+// Variant 3: clear the stored Detached door/hood/trunk state first, then switch through.
+public static exec func AutodocReloadLook3(gi: GameInstance) -> Void {
+  let vehicle = AutodocDevCar(gi);
+  if !IsDefined(vehicle) { return; }
+  let ps = vehicle.GetVehiclePS();
+  let cleared = 0;
+  let i = 0;
+  while i < EnumInt(EVehicleDoor.count) {
+    let door = IntEnum<EVehicleDoor>(i);
+    if Equals(ps.GetDoorState(door), VehicleDoorState.Detached) {
+      ps.SetDoorState(door, VehicleDoorState.Closed, true);
+      cleared += 1;
+    }
+    i += 1;
+  }
+  ps.ForcePersistentStateChanged();
+  AutodocLog.Info("reloadLook3: cleared " + IntToString(cleared) + " detached door states");
+  AutodocReloadLook2(gi);
+}
