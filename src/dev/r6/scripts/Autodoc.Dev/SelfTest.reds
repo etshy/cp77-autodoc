@@ -100,4 +100,19 @@ public func AutodocSelfTestDamage(t: ref<AutodocTest>) -> Void {
   t.Eq("damage.partMissing.gone", AutodocDamageScanner.IsPartMissing(bumperF, present), true);
   t.Eq("damage.partMissing.partlyThere", AutodocDamageScanner.IsPartMissing(bumperB, present), false);
   t.Eq("damage.partMissing.emptyDefinition", AutodocDamageScanner.IsPartMissing(noComponents, present), false);
+
+}
+
+// Task 4: per-car memory of which detachable parts it has when intact.
+public func AutodocSelfTestPartMemory(t: ref<AutodocTest>, system: ref<AutodocSystem>) -> Void {
+  let key = AutodocSystem.PartKey(t"Autodoc.Test.car", n"BumperFront");
+  system.ForgetPart(key);
+  t.Eq("partMemory.unknownAtFirst", system.KnowsPart(key), false);
+  system.RememberPart(key);
+  system.RememberPart(key);
+  t.Eq("partMemory.known", system.KnowsPart(key), true);
+  t.Eq("partMemory.otherPartUnknown", system.KnowsPart(AutodocSystem.PartKey(t"Autodoc.Test.car", n"Hood")), false);
+  t.Eq("partMemory.otherCarUnknown", system.KnowsPart(AutodocSystem.PartKey(t"Autodoc.Test.other", n"BumperFront")), false);
+  system.ForgetPart(key);
+  t.Eq("partMemory.forgotten", system.KnowsPart(key), false);
 }

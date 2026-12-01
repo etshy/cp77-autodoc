@@ -16,6 +16,7 @@ public static exec func AutodocSelfTest(gi: GameInstance) -> Void {
   t.Eq("text.name", AutodocText.Get("Autodoc-Name"), "Autodoc");
   AutodocSelfTestBays(t);
   AutodocSelfTestDamage(t);
+  AutodocSelfTestPartMemory(t, AutodocSystem.Get(gi));
   t.Summary();
 }
 

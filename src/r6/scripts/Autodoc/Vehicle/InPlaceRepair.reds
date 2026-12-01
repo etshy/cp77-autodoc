@@ -34,6 +34,22 @@ public abstract class AutodocInPlaceRepair {
     for input in inputs {
       AnimationControllerComponent.SetInputFloat(vehicle, input, 0.0);
     }
+    // Engine smoke: the vanilla repair restores health but keeps the damage stage
+    // and its smoke loops running (seen on a bike, 2026-12-01).
+    let component = vehicle.GetVehicleComponent();
+    if IsDefined(component) {
+      component.AutodocResetDamageStage();
+    }
     AutodocLog.Debug("in-place repair applied");
+  }
+}
+
+// Clears the engine damage stage (only ever escalates in vanilla) and stops its smoke.
+@addMethod(VehicleComponent)
+public func AutodocResetDamageStage() -> Void {
+  this.m_damageLevel = 0;
+  this.BreakAllDamageStageFX(true);
+  if IsDefined(this.m_vehicleBlackboard) {
+    this.m_vehicleBlackboard.SetInt(GetAllBlackboardDefs().Vehicle.DamageState, 0);
   }
 }
