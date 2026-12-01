@@ -41,3 +41,40 @@ public static exec func AutodocReloadLook(gi: GameInstance) -> Void {
   check.step = 1;
   GameInstance.GetDelaySystem(gi).DelayCallback(check, 1.0, false);
 }
+
+// Variant 2: switch to another appearance, then back, to force a rebuild.
+class AutodocDevSwitchBack extends DelayCallback {
+  let gi: GameInstance;
+  let vehicle: wref<VehicleObject>;
+  let original: CName;
+
+  func Call() -> Void {
+    if !IsDefined(this.vehicle) { return; }
+    AutodocLog.Info("reloadLook2: switching back to " + NameToString(this.original)
+      + " (mid: " + AutodocDevMissingParts(this.gi, this.vehicle) + ")");
+    this.vehicle.ScheduleAppearanceChange(this.original);
+    let check = new AutodocDevReloadCheck();
+    check.gi = this.gi;
+    check.vehicle = this.vehicle;
+    check.step = 1;
+    GameInstance.GetDelaySystem(this.gi).DelayCallback(check, 1.0, false);
+  }
+}
+
+public static exec func AutodocReloadLook2(gi: GameInstance) -> Void {
+  let vehicle = AutodocDevCar(gi);
+  if !IsDefined(vehicle) { return; }
+  let original = vehicle.GetCurrentAppearanceName();
+  let other = vehicle.GetRecord().DestroyedAppearance();
+  if !IsNameValid(other) || Equals(other, original) {
+    AutodocLog.Info("reloadLook2: no other appearance to switch through");
+    return;
+  }
+  AutodocLog.Info("reloadLook2: before " + AutodocDevMissingParts(gi, vehicle) + " via " + NameToString(other));
+  vehicle.ScheduleAppearanceChange(other);
+  let back = new AutodocDevSwitchBack();
+  back.gi = gi;
+  back.vehicle = vehicle;
+  back.original = original;
+  GameInstance.GetDelaySystem(gi).DelayCallback(back, 1.5, false);
+}
