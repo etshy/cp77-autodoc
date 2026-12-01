@@ -1,18 +1,20 @@
 module Autodoc
 
-// Keeps in-place tyre repairs across save/load. The game restores a flat tyre when
-// the car loads (verified 2026-12-01: fixed for the session, flat again after a
-// reload, even after ForcePersistentStateChanged). So when a car Autodoc repaired
-// loads in, its tyres are fixed again — until a tyre is really punctured.
+// Keeps in-place tyre repairs. The game restores a flat on its own: after a reload
+// (even after ForcePersistentStateChanged) and when the car streams back in after
+// V walks away (verified 2026-12-01/02; flatTireIndex really returns, not just the
+// mesh). Autodoc remembers cars whose tyres it fixed and fixes them again on load,
+// on entering, and whenever the game restores a flat — until a real puncture.
 public abstract class AutodocTyres {
-  // Break events within this many seconds of the car loading are the game
-  // restoring old damage, not a new puncture.
-  public static func LoadGraceSeconds() -> Float {
-    return 5.0;
+  // A tyre break within this many seconds of a hit on the car is a real puncture.
+  public static func HitWindowSeconds() -> Float {
+    return 1.0;
   }
 
-  public static func IsRealPuncture(attachedAt: Float, now: Float) -> Bool {
-    return now - attachedAt > AutodocTyres.LoadGraceSeconds();
+  // The game also restores an old flat on its own (on load, or when the car streams
+  // back in after V walks away) and sends the same break event, with no hit.
+  public static func IsRealPuncture(lastHitAt: Float, now: Float) -> Bool {
+    return lastHitAt > 0.0 && now - lastHitAt <= AutodocTyres.HitWindowSeconds();
   }
 
   public static func Now(gi: GameInstance) -> Float {
@@ -55,7 +57,33 @@ public class AutodocTyreReapply extends DelayCallback {
 }
 
 @addField(VehicleComponent)
-public let autodocAttachedAt: Float;
+public let autodocLastHitAt: Float;
+
+// Re-fixes a flat the game restored by itself, a frame later.
+public class AutodocTyreRefix extends DelayCallback {
+  public let vehicle: wref<VehicleObject>;
+
+  public func Call() -> Void {
+    if IsDefined(this.vehicle) && AutodocTyres.FixAll(this.vehicle) {
+      AutodocLog.Info("tyres: game restored a flat, re-fixed on " + TDBID.ToStringDEBUG(this.vehicle.GetRecordID()));
+    }
+  }
+}
+
+@wrapMethod(VehicleObject)
+protected cb func OnDamageReceived(evt: ref<gameDamageReceivedEvent>) -> Bool {
+  let component = this.GetVehicleComponent();
+  if IsDefined(component) {
+    component.autodocLastHitAt = AutodocTyres.Now(this.GetGame());
+  }
+  return wrappedMethod(evt);
+}
+
+@wrapMethod(VehicleComponent)
+protected cb func OnGridDestruction(evt: ref<VehicleGridDestructionEvent>) -> Bool {
+  this.autodocLastHitAt = AutodocTyres.Now(this.GetVehicle().GetGame());
+  return wrappedMethod(evt);
+}
 
 @wrapMethod(VehicleComponent)
 private final func OnGameAttach() -> Void {
@@ -65,7 +93,6 @@ private final func OnGameAttach() -> Void {
     return;
   }
   let gi = vehicle.GetGame();
-  this.autodocAttachedAt = AutodocTyres.Now(gi);
   let system = AutodocSystem.Get(gi);
   if IsDefined(system) && system.AreTyresRepaired(vehicle.GetRecordID()) {
     let reapply = new AutodocTyreReapply();
@@ -81,11 +108,15 @@ protected cb func OnToggleBrokenTireEvent(evt: ref<VehicleToggleBrokenTireEvent>
   let vehicle = this.GetVehicle();
   if evt.toggle && IsDefined(vehicle) && vehicle.IsPlayerVehicle() {
     let gi = vehicle.GetGame();
-    if AutodocTyres.IsRealPuncture(this.autodocAttachedAt, AutodocTyres.Now(gi)) {
-      let system = AutodocSystem.Get(gi);
-      if IsDefined(system) && system.AreTyresRepaired(vehicle.GetRecordID()) {
+    let system = AutodocSystem.Get(gi);
+    if IsDefined(system) && system.AreTyresRepaired(vehicle.GetRecordID()) {
+      if AutodocTyres.IsRealPuncture(this.autodocLastHitAt, AutodocTyres.Now(gi)) {
         system.ClearTyresRepaired(vehicle.GetRecordID());
         AutodocLog.Info("tyres: real puncture, stop re-applying on " + TDBID.ToStringDEBUG(vehicle.GetRecordID()));
+      } else {
+        let refix = new AutodocTyreRefix();
+        refix.vehicle = vehicle;
+        GameInstance.GetDelaySystem(gi).DelayCallback(refix, 0.1, false);
       }
     }
   }

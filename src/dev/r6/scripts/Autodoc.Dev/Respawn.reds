@@ -160,6 +160,10 @@ class AD_SwapPlace extends DelayCallback {
     let dist = Vector4.Distance2D(car.GetWorldPosition(), this.s.pos);
     if this.attempt > 0 && dist < 2.0 {
       AD_Log("Step 5/5 DONE: car + V moved to the bay after " + ToString(this.attempt) + " attempt(s) (lift " + FloatToStringPrec(AD_Lift(this.attempt), 2) + " m): " + AD_Dist(car, this.s.pos) + " m from bay. Check: same spot? whole car? V driving?");
+      // The fresh car drives toward V before it is placed and can pick up dents on
+      // the way (seen 2026-12-02): finish with an in-place repair.
+      AutodocInPlaceRepair.Apply(this.s.gi, car);
+      AD_Log("  in-place repair applied to the fresh car.");
       let late = new AD_SwapLateCheck();
       late.s = this.s;
       AD_Delay(this.s.gi, late, 3.0);
@@ -167,6 +171,7 @@ class AD_SwapPlace extends DelayCallback {
     }
     if this.attempt >= 10 {
       AD_Log("Step 5/5 FALLBACK: teleport refused 10 times even with V inside, car " + AD_Dist(car, this.s.pos) + " m away [" + AD_CarState(car) + "]. V stays in the car where it is.");
+      AutodocInPlaceRepair.Apply(this.s.gi, car);
       return;
     }
     if this.attempt > 0 {

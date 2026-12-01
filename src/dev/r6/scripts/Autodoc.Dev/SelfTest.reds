@@ -128,7 +128,9 @@ public func AutodocSelfTestTyreMemory(t: ref<AutodocTest>, system: ref<AutodocSy
   t.Eq("tyreMemory.otherCar", system.AreTyresRepaired(t"Autodoc.Test.other"), false);
   system.ClearTyresRepaired(car);
   t.Eq("tyreMemory.cleared", system.AreTyresRepaired(car), false);
-  // Break events right after a car loads are the game restoring old damage, not new damage.
-  t.Eq("tyreMemory.puncture.duringLoad", AutodocTyres.IsRealPuncture(10.0, 12.0), false);
-  t.Eq("tyreMemory.puncture.later", AutodocTyres.IsRealPuncture(10.0, 30.0), true);
+  // A real puncture comes with a hit; a break event with no recent hit is the game
+  // restoring the old flat (seen when walking away, 2026-12-02).
+  t.Eq("tyreMemory.puncture.rightAfterHit", AutodocTyres.IsRealPuncture(10.0, 10.5), true);
+  t.Eq("tyreMemory.puncture.noRecentHit", AutodocTyres.IsRealPuncture(10.0, 12.0), false);
+  t.Eq("tyreMemory.puncture.neverHit", AutodocTyres.IsRealPuncture(0.0, 300.0), false);
 }

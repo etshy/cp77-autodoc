@@ -151,6 +151,14 @@ Damage state the game keeps, and what clears it (all in vanilla `vehicleComponen
 - Summon availability: `VehicleSystem.IsPlayerVehicleOnCooldown(type, recordID)` — check before offering a swap (cooldown after the car was destroyed).
 - Nothing vehicle-specific in Codeware beyond `GetComponents()`; TweakXL gives record access (`Destruction().DetachableParts/Glass/Wheels`, `VisualDestruction()`).
 
+## Repair research results (2026-12-01/02, in game)
+
+- **Dents, glass, smoke, health**: the in-place repair (YARG-style: reset stored state, `VehicleVisualDestructionSetup`, `ForcePersistentStateChanged`) holds after walking away. Verified.
+- **Flat tyre**: fixed for the moment, but the game restores the *physics* flat (`GetFlatTireIndex` returns again; the car has no flat-tyre meshes) on reload and when the car streams back in after V walks away — and sends the same `VehicleToggleBrokenTireEvent` as a real puncture. YARG has the same problem. Autodoc remembers repaired cars and re-fixes on load, on entering, and on any break event that has no hit (`OnDamageReceived`/`OnGridDestruction`) within 1 s.
+- **Missing parts**: a forced appearance rebuild (switch to burnt and back) restores every part for ~0.2 s, then the engine re-detaches them. Trace showed **no script-visible event** in between (no part-detached event, door state, grid event): the detached list lives in native data. Not fixable from redscript → swap. Only a RED4ext plugin could go further (out of scope).
+- **Swap (mount-first)**: verified 2026-12-02 — fresh car spawned 35 m away, V mounted, 1 teleport, 0.0 m from bay, stayed put. The fresh car can pick up dents while driving in → finish every swap with the in-place repair. `SpawnPlayerVehicle` returned false although the car spawned (don't trust the return value).
+- Side effect of research: setting a detached hood's door state to Closed leaves state "Closed" with the hood missing; the record-based part check still catches it.
+
 ## Modded cars
 
 - Dealer-mod cars (TweakXL/ArchiveXL records) that V owns are normal player vehicles: `IsVehiclePlayerUnlocked`, despawn/spawn by record ID, and `Entity/Attached` by record ID should all work the same. **Must be tested with at least two mod cars** the user owns (e.g. a dealer-mod Supra/Evo) — mod cars sometimes have incomplete destruction/door setups.
