@@ -1,6 +1,7 @@
 // DEV ONLY: trace what re-applies damage after the car is rebuilt.
 //   Game.AutodocTraceReload()  trace 6 s + run the clear-and-switch-through rebuild
-//   Game.AutodocTrace()        trace 10 s, do nothing (e.g. shoot a part off meanwhile)
+//   Game.AutodocTrace()        trace 60 s, do nothing (crash a part off meanwhile)
+//   Game.AutodocTraceDetach()  trace 6 s + knock the hood off with the game's own DetachPart
 // While tracing, every damage-related event on that car and every change in its
 // part list is logged with a timestamp ("trace +0.35s ...").
 import Autodoc.*
@@ -145,7 +146,7 @@ func AutodocDevStartTrace(gi: GameInstance, vehicle: wref<VehicleObject>, second
 public static exec func AutodocTrace(gi: GameInstance) -> Void {
   let vehicle = AutodocDevCar(gi);
   if !IsDefined(vehicle) { return; }
-  AutodocDevStartTrace(gi, vehicle, 10.0);
+  AutodocDevStartTrace(gi, vehicle, 60.0);
 }
 
 public static exec func AutodocTraceReload(gi: GameInstance) -> Void {
@@ -153,4 +154,11 @@ public static exec func AutodocTraceReload(gi: GameInstance) -> Void {
   if !IsDefined(vehicle) { return; }
   AutodocDevStartTrace(gi, vehicle, 6.0);
   AutodocReloadLook3(gi);
+}
+
+public static exec func AutodocTraceDetach(gi: GameInstance) -> Void {
+  let vehicle = AutodocDevCar(gi);
+  if !IsDefined(vehicle) { return; }
+  AutodocDevStartTrace(gi, vehicle, 6.0);
+  vehicle.DetachPart(n"Hood");
 }
