@@ -139,6 +139,18 @@ It replaces the user's current mod, *Yet Another Repair Garage* (CET/Lua, Nexus 
 - **Modded cars** not yet tested.
 - One spike run showed the car 8.5 m from the bay 3 s after mounting — probably the user driving off; recheck in the real build.
 
+## Vehicle API survey (2026-12-01)
+
+Damage state the game keeps, and what clears it (all in vanilla `vehicleComponent(PS).script`):
+- Health, destroyed flag, burning (DOT status effects), systems → `VehicleComponent.RepairVehicle()` (private; reached via `VehicleRepairEvent` or an `@addMethod`).
+- Dents → `DestructionResetGrid()` resets the visual only; `VehicleVisualDestructionSetup()` rewrites the stored grid from the record; `ForcePersistentStateChanged()` on the PS makes it stick (Yet Another Repair Garage's approach).
+- Engine smoke → `m_damageLevel` (only escalates) + `BreakAllDamageStageFX` / `UpdateDamageEngineEffects`.
+- Bumper bend → `m_bumperFrontState`, `m_bumperBackState` and the `*_destruction` anim inputs.
+- **CrystalCoat**: any detached part calls `SignalDamageToVehicleVisualCustomization` → paint switched off and `SetVehicleVisualCustomizationnBlockedByDamage(true)`; vanilla never unblocks. Repair must unblock and re-run `ExecuteVehicleVisualCustomization(true,false,true)` when it was active. **Swap path: verify the fresh copy keeps CrystalCoat.**
+- Exploded: `PS.GetHasExploded()` → on load re-applies burnt appearance + `DetachAllParts` → always swap.
+- Summon availability: `VehicleSystem.IsPlayerVehicleOnCooldown(type, recordID)` — check before offering a swap (cooldown after the car was destroyed).
+- Nothing vehicle-specific in Codeware beyond `GetComponents()`; TweakXL gives record access (`Destruction().DetachableParts/Glass/Wheels`, `VisualDestruction()`).
+
 ## Modded cars
 
 - Dealer-mod cars (TweakXL/ArchiveXL records) that V owns are normal player vehicles: `IsVehiclePlayerUnlocked`, despawn/spawn by record ID, and `Entity/Attached` by record ID should all work the same. **Must be tested with at least two mod cars** the user owns (e.g. a dealer-mod Supra/Evo) — mod cars sometimes have incomplete destruction/door setups.

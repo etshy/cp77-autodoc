@@ -71,6 +71,14 @@ public func AutodocRepairInPlace() -> Void {
 
   let ps = this.GetPS() as VehicleComponentPS;
   if IsDefined(ps) {
+    // A part falling off switches CrystalCoat off and blocks it "by damage";
+    // vanilla never lifts the block. Lift it and put the paint job back.
+    if ps.GetIsVehicleVisualCustomizationBlockedByDamage() {
+      ps.SetVehicleVisualCustomizationnBlockedByDamage(false);
+      if ps.GetIsVehicleVisualCustomizationActive() {
+        this.ExecuteVehicleVisualCustomization(true, false, true);
+      }
+    }
     ps.AutodocCloseAll();
     ps.ForcePersistentStateChanged();
   }
