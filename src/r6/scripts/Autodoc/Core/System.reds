@@ -26,6 +26,7 @@ public class AutodocSystem extends ScriptableSystem {
   private let session: ref<AutodocRepairSession>;
   // Bay just repaired in (or left with "Not today"): no new offer there until V drives out.
   private let quietBay: Int32;
+  private let mappinIds: array<NewMappinID>;
 
   private func OnAttach() -> Void {
     this.settings = new AutodocSettings();
@@ -40,6 +41,7 @@ public class AutodocSystem extends ScriptableSystem {
 
   private func OnDetach() -> Void {
     this.session.Abort();
+    this.HideMappins();
     this.watcher.Stop();
     this.prompt.Close();
     ModSettings.UnregisterListenerToClass(this.settings);
@@ -68,6 +70,7 @@ public class AutodocSystem extends ScriptableSystem {
 
   // A save loaded with V already driving sends no "mounted" event: check shortly after.
   private func OnPlayerAttach(request: ref<PlayerAttachRequest>) -> Void {
+    this.RefreshMappins();
     let check = new AutodocWatchOnLoad();
     check.gi = this.GetGameInstance();
     GameInstance.GetDelaySystem(this.GetGameInstance()).DelayCallback(check, 2.0, false);
@@ -194,6 +197,23 @@ public class AutodocSystem extends ScriptableSystem {
   // Called by Mod Settings after the player changes an Autodoc option.
   public func OnModSettingsChange() -> Void {
     AutodocLog.Debug("settings changed");
+    this.RefreshMappins();
+  }
+
+  // Pins follow the "Show map pins" setting; never registered twice.
+  public func RefreshMappins() -> Void {
+    this.HideMappins();
+    if this.settings.showMappins {
+      this.mappinIds = AutodocMappins.Register(this.GetGameInstance(), this.bays);
+      AutodocLog.Debug("map pins: " + IntToString(ArraySize(this.mappinIds)));
+    }
+  }
+
+  private func HideMappins() -> Void {
+    if ArraySize(this.mappinIds) > 0 {
+      AutodocMappins.Unregister(this.GetGameInstance(), this.mappinIds);
+      ArrayClear(this.mappinIds);
+    }
   }
 
   public static func PartKey(recordID: TweakDBID, partName: CName) -> CName {
