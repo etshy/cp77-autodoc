@@ -85,7 +85,9 @@ public class AutodocBayWatcher {
       return;
     }
     let index = AutodocBays.FindAt(system.GetBays(), this.vehicle.GetWorldPosition());
-    let block = index >= 0 ? AutodocEligibility.Evaluate(this.gi, player, this.vehicle) : EAutodocBlock.NotDriver;
+    // Once the offer is up, a car still rocking on its suspension counts as stopped.
+    let maxSpeed = this.ready ? AutodocEligibility.MaxSettledSpeed() : AutodocEligibility.MaxStoppedSpeed();
+    let block = index >= 0 ? AutodocEligibility.Evaluate(this.gi, player, this.vehicle, maxSpeed) : EAutodocBlock.NotDriver;
     if index >= 0 && (index != this.lastIndex || !Equals(block, this.lastBlock)) {
       AutodocLog.Debug("in bay " + IntToString(index) + ": " + AutodocEligibility.BlockName(block));
     }
@@ -162,7 +164,10 @@ protected cb func OnVehicleFinishedMountingEvent(evt: ref<VehicleFinishedMountin
       system.StartWatching(vehicle);
     }
   } else {
-    system.StopWatching("V got out");
+    // The event also fires when a passenger gets out: only V leaving stops the watch.
+    if IsDefined(evt.character as PlayerPuppet) {
+      system.StopWatching("V got out");
+    }
   }
   return result;
 }

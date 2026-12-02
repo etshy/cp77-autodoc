@@ -18,6 +18,11 @@ public abstract class AutodocEligibility {
     return 0.5; // m/s
   }
 
+  // While the offer is shown: rocking or creeping below this keeps it.
+  public static func MaxSettledSpeed() -> Float {
+    return 2.0; // m/s
+  }
+
   // Pure decision: first failing check wins. summonUnavailable only matters when
   // the repair needs a swap (an in-place repair never calls the car).
   public static func FromFacts(isDriver: Bool, owned: Bool, speed: Float, passengers: Int32, combat: Bool,
@@ -79,15 +84,19 @@ public abstract class AutodocEligibility {
   }
 
   // Gathers the facts from the game and decides.
-  public static func Evaluate(gi: GameInstance, player: ref<PlayerPuppet>, vehicle: wref<VehicleObject>) -> EAutodocBlock {
+  public static func Evaluate(gi: GameInstance, player: ref<PlayerPuppet>, vehicle: wref<VehicleObject>, maxSpeed: Float) -> EAutodocBlock {
     if !IsDefined(player) || !IsDefined(vehicle) {
       return EAutodocBlock.NotDriver;
     }
     let passengers = Max(VehicleComponent.GetNumberOfOccupiedSlots(gi, vehicle) - 1, 0);
     let heat = Cast<Int32>(player.GetPreventionSystem().GetHeatStageAsInt());
     let inQuest = vehicle.IsInQuestOrScenePhysicsState() || PlayerPuppet.GetSceneTier(player) > 1;
+    let speed = AbsF(vehicle.GetCurrentSpeed());
+    if speed <= maxSpeed {
+      speed = 0.0;
+    }
     let block = AutodocEligibility.FromFacts(vehicle.IsPlayerDriver(), AutodocEligibility.IsOwned(gi, vehicle),
-      AbsF(vehicle.GetCurrentSpeed()), passengers, player.IsInCombat(), heat, inQuest, false, false);
+      speed, passengers, player.IsInCombat(), heat, inQuest, false, false);
     if !Equals(block, EAutodocBlock.None) {
       return block;
     }

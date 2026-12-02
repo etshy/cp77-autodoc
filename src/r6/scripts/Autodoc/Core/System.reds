@@ -75,17 +75,18 @@ public class AutodocSystem extends ScriptableSystem {
     let gi = this.GetGameInstance();
     let player = GetPlayer(gi);
     let vehicle: wref<VehicleObject>;
-    let line = this.watcher.Describe() + ", session " + (this.session.IsActive() ? "active" : "idle")
-      + ", quiet bay " + IntToString(this.quietBay);
+    // Short lines: the game log cuts long ones.
+    AutodocLog.Info("status: " + this.watcher.Describe());
+    AutodocLog.Info("status: session " + (this.session.IsActive() ? "active" : "idle") + ", quiet bay " + IntToString(this.quietBay));
     if IsDefined(player) && VehicleComponent.GetVehicle(gi, player, vehicle) {
-      line += ", V in " + TDBID.ToStringDEBUG(vehicle.GetRecordID()) + (vehicle.IsPlayerDriver() ? " (driver)" : "")
-        + ", owned " + (AutodocEligibility.IsOwned(gi, vehicle) ? "yes" : "no")
-        + ", now " + AutodocEligibility.BlockName(AutodocEligibility.Evaluate(gi, player, vehicle))
-        + ", bay here " + IntToString(AutodocBays.FindAt(this.bays, vehicle.GetWorldPosition()));
+      AutodocLog.Info("status: V in " + TDBID.ToStringDEBUG(vehicle.GetRecordID()) + (vehicle.IsPlayerDriver() ? " (driver)" : "")
+        + ", owned " + (AutodocEligibility.IsOwned(gi, vehicle) ? "yes" : "no"));
+      AutodocLog.Info("status: now " + AutodocEligibility.BlockName(AutodocEligibility.Evaluate(gi, player, vehicle, AutodocEligibility.MaxStoppedSpeed()))
+        + ", seats taken " + IntToString(VehicleComponent.GetNumberOfOccupiedSlots(gi, vehicle))
+        + ", bay here " + IntToString(AutodocBays.FindAt(this.bays, vehicle.GetWorldPosition())));
     } else {
-      line += ", V on foot";
+      AutodocLog.Info("status: V on foot");
     }
-    AutodocLog.Info("status: " + line);
   }
 
   // A save loaded with V already driving sends no "mounted" event: check shortly after.
