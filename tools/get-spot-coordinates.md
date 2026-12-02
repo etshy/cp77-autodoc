@@ -9,5 +9,5 @@ local n="My spot name"; local v=Game.GetMountedVehicle(Game.GetPlayer()); local 
 
 3. Next spot: press **↑** in the console to bring the command back, edit only the name.
 
-Records the car's position + heading (or V's if on foot).
+Records the car's position and heading (or V's if on foot).
 Every line is also saved to `<game>\bin\x64\plugins\cyber_engine_tweaks\scripting.log` — Claude collects all `[AutodocSpot]` lines from there.
