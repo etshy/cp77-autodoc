@@ -18,7 +18,7 @@ public static exec func AutodocSwapHere(gi: GameInstance) -> Void {
     return;
   }
   let pos = vehicle.GetWorldPosition();
-  let yaw = Quaternion.ToEulerAngles(vehicle.GetWorldOrientation()).Yaw;
+  let yaw = vehicle.GetWorldYaw(); // same reading the spot scouting helper used
   let swap = AutodocSwap.Start(gi, vehicle, pos, yaw, new AutodocDevSwapListener());
   AutodocLog.Info("swapHere: " + (IsDefined(swap) ? "started" : "refused (see line above)"));
 }
