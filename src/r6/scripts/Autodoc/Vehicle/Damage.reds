@@ -60,19 +60,10 @@ public abstract class AutodocDamageScanner {
         i += 1;
       }
     }
-    // 2. The model's own list of detachable parts (bumpers, hood, doors...): a part
-    //    whose components are all gone has fallen off. Works for any model with destruction data.
-    let missingParts = 0;
-    let record = TweakDBInterface.GetVehicleRecord(vehicle.GetRecordID());
-    if IsDefined(record) && IsDefined(record.Destruction()) {
-      let parts: array<wref<VehicleDetachablePart_Record>>;
-      record.Destruction().DetachableParts(parts);
-      for part in parts {
-        if IsDefined(part) && AutodocDamageScanner.IsPartMissing(part.Components(), present) {
-          missingParts += 1;
-        }
-      }
-    }
+    // 2. The model's own list of detachable parts (bumpers, hood, mirrors...): a part
+    //    whose components are all gone has fallen off. Only parts seen on this car
+    //    before count (modded cars reuse records listing parts they never had).
+    let missingParts = AutodocDamageScanner.WalkParts(vehicle, present, false);
     d.detachedParts = Max(detachedDoors, missingParts);
 
     // The game only exposes one flat tyre index, so this is 0 or 1.
@@ -107,7 +98,67 @@ public abstract class AutodocDamageScanner {
 
   // Swap = fresh garage copy. Needed for missing parts (in-place can't reattach) and
   // flat tyres (an in-place fix comes back after save/load; verified 2026-12-01).
+  // True for a part this car was seen with (known) whose components are all gone.
+  public static func CountsAsMissing(partComponents: array<CName>, present: array<CName>, known: Bool) -> Bool {
+    return known && AutodocDamageScanner.IsPartMissing(partComponents, present);
+  }
+
+  // Names of every component that is present and switched on.
+  public static func PresentComponents(vehicle: wref<VehicleObject>) -> array<CName> {
+    let present: array<CName>;
+    for c in vehicle.GetComponents() {
+      if c.IsEnabled() {
+        ArrayPush(present, c.GetName());
+      }
+    }
+    return present;
+  }
+
+  // Remembers every detachable part the car has right now. Called when V gets in,
+  // so a car's intact parts are known before it is ever damaged.
+  public static func LearnParts(vehicle: wref<VehicleObject>) -> Void {
+    if IsDefined(vehicle) {
+      AutodocDamageScanner.WalkParts(vehicle, AutodocDamageScanner.PresentComponents(vehicle), true);
+    }
+  }
+
+  // Remembers present parts; returns how many known parts are missing (0 when learnOnly).
+  private static func WalkParts(vehicle: wref<VehicleObject>, present: array<CName>, learnOnly: Bool) -> Int32 {
+    let system = AutodocSystem.Get(vehicle.GetGame());
+    let record = TweakDBInterface.GetVehicleRecord(vehicle.GetRecordID());
+    if !IsDefined(system) || !IsDefined(record) || !IsDefined(record.Destruction()) {
+      return 0;
+    }
+    let missing = 0;
+    let parts: array<wref<VehicleDetachablePart_Record>>;
+    record.Destruction().DetachableParts(parts);
+    for part in parts {
+      if IsDefined(part) {
+        let key = AutodocSystem.PartKey(vehicle.GetRecordID(), part.Name());
+        if !AutodocDamageScanner.IsPartMissing(part.Components(), present) {
+          system.RememberPart(key);
+        } else {
+          if !learnOnly && AutodocDamageScanner.CountsAsMissing(part.Components(), present, system.KnowsPart(key)) {
+            missing += 1;
+          }
+        }
+      }
+    }
+    return missing;
+  }
+
   public static func Classify(d: ref<AutodocDamage>) -> Void {
     d.needsSwap = d.detachedParts > 0 || d.flatTyres > 0;
   }
+}
+
+// Learn a car's intact parts whenever V gets into one of V's cars.
+@wrapMethod(VehicleComponent)
+protected cb func OnVehicleFinishedMountingEvent(evt: ref<VehicleFinishedMountingEvent>) -> Bool {
+  let result = wrappedMethod(evt);
+  let vehicle = this.GetVehicle();
+  if evt.isMounting && IsDefined(vehicle) && vehicle.IsPlayerVehicle() && vehicle.IsPlayerMounted() {
+    AutodocDamageScanner.LearnParts(vehicle);
+  }
+  return result;
 }

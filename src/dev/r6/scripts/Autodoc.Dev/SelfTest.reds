@@ -100,6 +100,11 @@ public func AutodocSelfTestDamage(t: ref<AutodocTest>) -> Void {
   t.Eq("damage.partMissing.gone", AutodocDamageScanner.IsPartMissing(bumperF, present), true);
   t.Eq("damage.partMissing.partlyThere", AutodocDamageScanner.IsPartMissing(bumperB, present), false);
   t.Eq("damage.partMissing.emptyDefinition", AutodocDamageScanner.IsPartMissing(noComponents, present), false);
+  // Only parts this car was seen with can count as missing (modded cars reuse
+  // records listing parts they never had: the 350Z had police lights listed).
+  t.Eq("damage.countsMissing.knownAndGone", AutodocDamageScanner.CountsAsMissing(bumperF, present, true), true);
+  t.Eq("damage.countsMissing.neverSeen", AutodocDamageScanner.CountsAsMissing(bumperF, present, false), false);
+  t.Eq("damage.countsMissing.knownAndThere", AutodocDamageScanner.CountsAsMissing(bumperB, present, true), false);
 
 }
 
