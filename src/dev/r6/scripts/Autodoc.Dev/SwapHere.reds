@@ -5,7 +5,7 @@ import Autodoc.*
 
 public class AutodocDevSwapListener extends AutodocSwapListener {
   public func OnSwapFinished(result: EAutodocSwapResult, vehicle: wref<VehicleObject>) -> Void {
-    AutodocLog.Info("swapHere: result " + EnumValueToString("EAutodocSwapResult", Cast<Int64>(EnumInt(result)))
+    AutodocLog.Info("swapHere: result " + AutodocSwap.ResultName(result)
       + (IsDefined(vehicle) ? " (V driving: " + BoolToString(vehicle.IsPlayerDriver()) + ")" : ""));
   }
 }

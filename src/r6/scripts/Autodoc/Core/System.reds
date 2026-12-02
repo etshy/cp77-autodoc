@@ -129,7 +129,7 @@ public class AutodocSystem extends ScriptableSystem {
 
   // A line was picked in the prompt.
   public func OnChoice(choice: EAutodocChoice) -> Void {
-    AutodocLog.Info("choice " + EnumValueToString("EAutodocChoice", Cast<Int64>(EnumInt(choice))));
+    AutodocLog.Info("choice " + AutodocPrompt.ChoiceName(choice));
     switch choice {
       case EAutodocChoice.Haggle:
         this.offerHaggled = true;

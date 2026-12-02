@@ -33,6 +33,21 @@ public abstract class AutodocEligibility {
     return EAutodocBlock.None;
   }
 
+  // EnumValueToString() returns "" for script enums in game: name them by hand.
+  public static func BlockName(block: EAutodocBlock) -> String {
+    switch block {
+      case EAutodocBlock.None: return "None";
+      case EAutodocBlock.NotDriver: return "NotDriver";
+      case EAutodocBlock.NotOwned: return "NotOwned";
+      case EAutodocBlock.Moving: return "Moving";
+      case EAutodocBlock.Passengers: return "Passengers";
+      case EAutodocBlock.Combat: return "Combat";
+      case EAutodocBlock.Wanted: return "Wanted";
+      case EAutodocBlock.Quest: return "Quest";
+      default: return "SummonRestricted";
+    }
+  }
+
   // Silent blocks: no prompt and no line at all (someone else's car, not driving).
   public static func IsSilent(block: EAutodocBlock) -> Bool {
     return Equals(block, EAutodocBlock.NotDriver) || Equals(block, EAutodocBlock.NotOwned);

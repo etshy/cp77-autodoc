@@ -85,7 +85,7 @@ public class AutodocBayWatcher {
       }
       this.badTicks = 0;
       if index >= 0 && !AutodocEligibility.IsSilent(block) && this.goodTicks > 0 {
-        AutodocLog.Debug("in bay but blocked: " + EnumValueToString("EAutodocBlock", Cast<Int64>(EnumInt(block))));
+        AutodocLog.Debug("in bay but blocked: " + AutodocEligibility.BlockName(block));
       }
       this.goodTicks = 0;
       this.bayIndex = index;

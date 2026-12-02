@@ -32,6 +32,15 @@ public class AutodocPrompt {
   private let lines: array<EAutodocChoice>;
   private let selected: Int32;
 
+  public static func ChoiceName(choice: EAutodocChoice) -> String {
+    switch choice {
+      case EAutodocChoice.Repair: return "Repair";
+      case EAutodocChoice.Haggle: return "Haggle";
+      case EAutodocChoice.Leave: return "Leave";
+      default: return "NothingToFix";
+    }
+  }
+
   public static func HubId() -> Int32 {
     return 4207731;
   }

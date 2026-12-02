@@ -44,9 +44,31 @@ public class AutodocSwap {
     return 60;
   }
 
-  // Placed when within 2 m horizontally (a lifted car drops back, height is ignored).
+  // Placed when within 2 m horizontally (a lifted car drops back, height is
+  // ignored) and facing the bay's way within 3 degrees.
   public static func IsPlaced(carPos: Vector4, target: Vector4) -> Bool {
     return Vector4.Distance2D(carPos, target) < 2.0;
+  }
+
+  public static func IsAligned(carYaw: Float, targetYaw: Float) -> Bool {
+    return AutodocSwap.YawDiff(carYaw, targetYaw) < 3.0;
+  }
+
+  // Smallest angle between two headings, 0-180 degrees.
+  public static func YawDiff(a: Float, b: Float) -> Float {
+    let d = AbsF(a - b);
+    while d >= 360.0 {
+      d -= 360.0;
+    }
+    return d > 180.0 ? 360.0 - d : d;
+  }
+
+  public static func ResultName(result: EAutodocSwapResult) -> String {
+    switch result {
+      case EAutodocSwapResult.InBay: return "InBay";
+      case EAutodocSwapResult.Fallback: return "Fallback";
+      default: return "Failed";
+    }
   }
 
   // null = refused up front (not V's car, or the game would refuse to call it).
@@ -106,7 +128,8 @@ public class AutodocSwap {
     return this.finished;
   }
 
-  // Step 1: V out instantly, standing beside the car.
+  // Step 1: V out instantly. V stays where the game puts them on exit: no extra
+  // teleport (a spot beside the car can be inside a wall in an enclosed bay).
   private func Begin(vehicle: wref<VehicleObject>) -> Void {
     let player = GetPlayer(this.gi);
     let mounting = GameInstance.GetMountingFacility(this.gi);
@@ -115,10 +138,6 @@ public class AutodocSwap {
     unmount.mountData = new MountEventData();
     unmount.mountData.isInstant = true;
     mounting.Unmount(unmount);
-    let side = vehicle.GetWorldRight();
-    let pos = vehicle.GetWorldPosition();
-    let stand = new Vector4(pos.X - side.X * 4.0, pos.Y - side.Y * 4.0, pos.Z + 0.5, 1.0);
-    GameInstance.GetTeleportationFacility(this.gi).Teleport(player, stand, this.rot);
     AutodocLog.Debug("swap: V out of " + TDBID.ToStringDEBUG(this.recordID));
     this.Next(n"Despawn", 0.5);
   }
@@ -218,16 +237,24 @@ public class AutodocSwap {
       this.Finish(EAutodocSwapResult.Failed, null);
       return;
     }
-    if this.attempt > 0 && AutodocSwap.IsPlaced(car.GetWorldPosition(), this.target) {
-      AutodocLog.Debug("swap: in the bay after " + IntToString(this.attempt) + " attempt(s)");
+    let carYaw = Quaternion.ToEulerAngles(car.GetWorldOrientation()).Yaw;
+    if this.attempt > 0 && AutodocSwap.IsPlaced(car.GetWorldPosition(), this.target)
+       && AutodocSwap.IsAligned(carYaw, this.rot.Yaw) {
+      AutodocLog.Info("swap: in the bay after " + IntToString(this.attempt) + " attempt(s)");
       this.Finish(EAutodocSwapResult.InBay, car);
       return;
     }
     if this.attempt >= AutodocSwap.MaxPlaceAttempts() {
       AutodocLog.Info("swap fallback: teleport refused " + IntToString(this.attempt) + " times, V keeps the car where it is ("
-        + FloatToStringPrec(Vector4.Distance2D(car.GetWorldPosition(), this.target), 1) + " m from the bay)");
+        + FloatToStringPrec(Vector4.Distance2D(car.GetWorldPosition(), this.target), 1) + " m, "
+        + FloatToStringPrec(AutodocSwap.YawDiff(carYaw, this.rot.Yaw), 1) + " deg from the bay)");
       this.Finish(EAutodocSwapResult.Fallback, car);
       return;
+    }
+    if this.attempt > 0 {
+      AutodocLog.Info("swap: attempt " + IntToString(this.attempt) + " off by "
+        + FloatToStringPrec(Vector4.Distance2D(car.GetWorldPosition(), this.target), 1) + " m, "
+        + FloatToStringPrec(AutodocSwap.YawDiff(carYaw, this.rot.Yaw), 1) + " deg");
     }
     this.attempt += 1;
     let lifted = this.target;
@@ -245,7 +272,7 @@ public class AutodocSwap {
     if IsDefined(car) {
       AutodocInPlaceRepair.Apply(this.gi, car);
     }
-    AutodocLog.Info("swap finished: " + EnumValueToString("EAutodocSwapResult", Cast<Int64>(EnumInt(result))));
+    AutodocLog.Info("swap finished: " + AutodocSwap.ResultName(result));
     if IsDefined(this.listener) {
       this.listener.OnSwapFinished(result, car);
     }
