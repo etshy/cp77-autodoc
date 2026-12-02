@@ -83,12 +83,26 @@ public abstract class AutodocEligibility {
     return GameInstance.GetVehicleSystem(gi).IsPlayerVehicleOnCooldown(type, vehicle.GetRecordID());
   }
 
+  // People in the car other than V. Not GetNumberOfOccupiedSlots(): it counted a
+  // seat as taken with V alone in the car (seen in game), e.g. a body in the trunk.
+  public static func CountPassengers(gi: GameInstance, vehicle: wref<VehicleObject>) -> Int32 {
+    let passengers: array<wref<GameObject>>;
+    VehicleComponent.GetAllPassengers(gi, vehicle.GetEntityID(), false, passengers);
+    let count = 0;
+    for passenger in passengers {
+      if IsDefined(passenger) && !passenger.IsPlayer() {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
   // Gathers the facts from the game and decides.
   public static func Evaluate(gi: GameInstance, player: ref<PlayerPuppet>, vehicle: wref<VehicleObject>, maxSpeed: Float) -> EAutodocBlock {
     if !IsDefined(player) || !IsDefined(vehicle) {
       return EAutodocBlock.NotDriver;
     }
-    let passengers = Max(VehicleComponent.GetNumberOfOccupiedSlots(gi, vehicle) - 1, 0);
+    let passengers = AutodocEligibility.CountPassengers(gi, vehicle);
     let heat = Cast<Int32>(player.GetPreventionSystem().GetHeatStageAsInt());
     let inQuest = vehicle.IsInQuestOrScenePhysicsState() || PlayerPuppet.GetSceneTier(player) > 1;
     let speed = AbsF(vehicle.GetCurrentSpeed());
