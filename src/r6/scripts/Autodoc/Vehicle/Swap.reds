@@ -26,6 +26,7 @@ public class AutodocSwap {
   private let generation: Int32;
   private let waitTicks: Int32;
   private let attempt: Int32;
+  private let turnTries: Int32;
   private let finished: Bool;
 
   // Lift like vanilla (+0.25 m), more when refused: attempts 1-3, 4-6, 7-10.
@@ -238,23 +239,27 @@ public class AutodocSwap {
       return;
     }
     let carYaw = Quaternion.ToEulerAngles(car.GetWorldOrientation()).Yaw;
-    if this.attempt > 0 && AutodocSwap.IsPlaced(car.GetWorldPosition(), this.target)
-       && AutodocSwap.IsAligned(carYaw, this.rot.Yaw) {
-      AutodocLog.Info("swap: in the bay after " + IntToString(this.attempt) + " attempt(s)");
-      this.Finish(EAutodocSwapResult.InBay, car);
+    let dist = Vector4.Distance2D(car.GetWorldPosition(), this.target);
+    AutodocLog.Info("swap: attempt " + IntToString(this.attempt) + " car " + FloatToStringPrec(dist, 1) + " m away, yaw "
+      + FloatToStringPrec(carYaw, 1) + " (bay " + FloatToStringPrec(this.rot.Yaw, 1) + ")");
+    // Success is the position only. A wrong heading gets one more try, never a loop:
+    // retrying until aligned lifted the car higher each time and froze the game.
+    if this.attempt > 0 && AutodocSwap.IsPlaced(car.GetWorldPosition(), this.target) {
+      if AutodocSwap.IsAligned(carYaw, this.rot.Yaw) || this.turnTries >= 1 {
+        this.Finish(EAutodocSwapResult.InBay, car);
+        return;
+      }
+      this.turnTries += 1;
+      let again = this.target;
+      again.Z += AutodocSwap.Lift(1);
+      GameInstance.GetTeleportationFacility(this.gi).Teleport(car, again, this.rot);
+      this.Next(n"Place", 0.5);
       return;
     }
     if this.attempt >= AutodocSwap.MaxPlaceAttempts() {
-      AutodocLog.Info("swap fallback: teleport refused " + IntToString(this.attempt) + " times, V keeps the car where it is ("
-        + FloatToStringPrec(Vector4.Distance2D(car.GetWorldPosition(), this.target), 1) + " m, "
-        + FloatToStringPrec(AutodocSwap.YawDiff(carYaw, this.rot.Yaw), 1) + " deg from the bay)");
+      AutodocLog.Info("swap fallback: teleport refused " + IntToString(this.attempt) + " times, V keeps the car where it is");
       this.Finish(EAutodocSwapResult.Fallback, car);
       return;
-    }
-    if this.attempt > 0 {
-      AutodocLog.Info("swap: attempt " + IntToString(this.attempt) + " off by "
-        + FloatToStringPrec(Vector4.Distance2D(car.GetWorldPosition(), this.target), 1) + " m, "
-        + FloatToStringPrec(AutodocSwap.YawDiff(carYaw, this.rot.Yaw), 1) + " deg");
     }
     this.attempt += 1;
     let lifted = this.target;
