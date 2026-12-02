@@ -17,6 +17,11 @@ public class AutodocSystem extends ScriptableSystem {
 
   private let bays: array<AutodocBay>;
   private let watcher: ref<AutodocBayWatcher>;
+  private let prompt: ref<AutodocPrompt>;
+  // The offer on screen: which car, which bay, and whether V already haggled.
+  private let offerVehicle: wref<VehicleObject>;
+  private let offerBay: Int32;
+  private let offerHaggled: Bool;
 
   private func OnAttach() -> Void {
     this.settings = new AutodocSettings();
@@ -24,16 +29,22 @@ public class AutodocSystem extends ScriptableSystem {
     ModSettings.RegisterListenerToModifications(this);
     this.bays = AutodocBays.Load();
     this.watcher = new AutodocBayWatcher();
+    this.prompt = new AutodocPrompt();
   }
 
   private func OnDetach() -> Void {
     this.watcher.Stop();
+    this.prompt.Close();
     ModSettings.UnregisterListenerToClass(this.settings);
     ModSettings.UnregisterListenerToModifications(this);
   }
 
   public func GetSettings() -> ref<AutodocSettings> {
     return this.settings;
+  }
+
+  public func GetPrompt() -> ref<AutodocPrompt> {
+    return this.prompt;
   }
 
   public func GetBays() -> array<AutodocBay> {
@@ -65,14 +76,73 @@ public class AutodocSystem extends ScriptableSystem {
     }
   }
 
-  // V has stopped in a bay for 1 s and may be offered a repair (Task 7 shows the prompt).
+  // V has stopped in a bay for 1 s: offer the repair.
   public func OnBayReady(bayIndex: Int32, vehicle: wref<VehicleObject>) -> Void {
     AutodocLog.Info("bay ready " + AutodocText.Get(this.bays[bayIndex].nameKey));
+    this.Offer(vehicle, bayIndex);
+  }
+
+  // Opens the prompt for this car (bayIndex -1 = dev test outside a bay).
+  public func Offer(vehicle: wref<VehicleObject>, bayIndex: Int32) -> Void {
+    this.offerVehicle = vehicle;
+    this.offerBay = bayIndex;
+    this.offerHaggled = false;
+    this.ShowOffer();
   }
 
   // V drove off, got out, or became ineligible.
   public func OnBayLost() -> Void {
     AutodocLog.Info("bay lost");
+    this.prompt.Close();
+    this.offerVehicle = null;
+  }
+
+  // Fresh quote, money and Technical Ability every time the prompt opens.
+  public func BuildOffer(vehicle: wref<VehicleObject>, haggled: Bool) -> AutodocPromptState {
+    let gi = this.GetGameInstance();
+    let player = GetPlayer(gi);
+    let damage = AutodocDamageScanner.Scan(gi, vehicle);
+    let type = IsDefined(vehicle as BikeObject) ? gamedataVehicleType.Bike : gamedataVehicleType.Car;
+    let value = AutodocPricing.VehicleValue(vehicle.GetRecordID(), type);
+    let state: AutodocPromptState;
+    state.price = AutodocPricing.Quote(value, AutodocPricing.DamageFactor(damage), this.settings.markup, haggled, this.settings.haggleDiscount);
+    state.money = GameInstance.GetTransactionSystem(gi).GetItemQuantity(player, MarketSystem.Money());
+    state.nothingToFix = state.price <= 0;
+    state.canAfford = state.money >= state.price;
+    state.haggleShown = true;
+    state.haggleUsed = haggled;
+    state.techRequired = this.settings.haggleTechRequired;
+    state.techScore = RPGManager.GetBuildScore(player, TweakDBInterface.GetPlayerBuildRecord(t"PlayerBuilds.Techie"));
+    state.techOk = state.techScore >= state.techRequired;
+    return state;
+  }
+
+  private func ShowOffer() -> Void {
+    if !IsDefined(this.offerVehicle) {
+      return;
+    }
+    let state = this.BuildOffer(this.offerVehicle, this.offerHaggled);
+    AutodocLog.Debug("offer price=" + IntToString(state.price) + " money=" + IntToString(state.money)
+      + " tech=" + IntToString(state.techScore) + "/" + IntToString(state.techRequired) + " haggled=" + BoolToString(state.haggleUsed));
+    this.prompt.Open(this.GetGameInstance(), state);
+  }
+
+  // A line was picked in the prompt.
+  public func OnChoice(choice: EAutodocChoice) -> Void {
+    AutodocLog.Info("choice " + EnumValueToString("EAutodocChoice", Cast<Int64>(EnumInt(choice))));
+    switch choice {
+      case EAutodocChoice.Haggle:
+        this.offerHaggled = true;
+        this.ShowOffer();
+        break;
+      case EAutodocChoice.Repair:
+        // Task 9 runs the repair session here.
+        this.prompt.Close();
+        break;
+      default:
+        // Leave: hidden until V drives out of the bay and back in.
+        this.prompt.Close();
+    }
   }
 
   // Called by Mod Settings after the player changes an Autodoc option.

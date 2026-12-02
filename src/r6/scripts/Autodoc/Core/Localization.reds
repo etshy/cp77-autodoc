@@ -24,6 +24,10 @@ public class AutodocEnglish extends ModLocalizationPackage {
     this.Text("Autodoc-Bay-northside2", "Northside 2");
     this.Text("Autodoc-Bay-northside3", "Northside 3");
     this.Text("Autodoc-Bay-northside4", "Northside 4");
+    this.Text("Autodoc-Choice-Repair", "Fix her up.");
+    this.Text("Autodoc-Choice-Haggle", "Cut me a deal, I know my way around an engine.");
+    this.Text("Autodoc-Choice-Leave", "Not today.");
+    this.Text("Autodoc-Choice-NothingToFix", "She's running fine. Nothing to fix.");
   }
 }
 

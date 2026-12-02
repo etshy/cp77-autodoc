@@ -191,3 +191,27 @@ public func AutodocSelfTestEligibility(t: ref<AutodocTest>) -> Void {
   // Dwell: ready after 1 s of continuous eligibility at 0.5 s ticks.
   t.Eq("dwell.ticks", AutodocBayWatcher.TicksToReady(), 2);
 }
+
+// Task 7: which prompt lines show and which are dimmed.
+public func AutodocSelfTestPrompt(t: ref<AutodocTest>) -> Void {
+  let s: AutodocPromptState;
+  s.price = 1000; s.canAfford = true; s.haggleShown = true; s.techOk = true;
+  let lines = AutodocPrompt.Lines(s);
+  t.Eq("prompt.full.count", ArraySize(lines), 3);
+  t.Eq("prompt.full.first", EnumInt(lines[0]), EnumInt(EAutodocChoice.Repair));
+  t.Eq("prompt.full.second", EnumInt(lines[1]), EnumInt(EAutodocChoice.Haggle));
+  t.Eq("prompt.full.last", EnumInt(lines[2]), EnumInt(EAutodocChoice.Leave));
+  s.haggleUsed = true;
+  t.Eq("prompt.haggled.count", ArraySize(AutodocPrompt.Lines(s)), 2);
+  let n: AutodocPromptState;
+  n.nothingToFix = true; n.haggleShown = true;
+  let nl = AutodocPrompt.Lines(n);
+  t.Eq("prompt.nothing.count", ArraySize(nl), 2);
+  t.Eq("prompt.nothing.first", EnumInt(nl[0]), EnumInt(EAutodocChoice.NothingToFix));
+  t.Eq("prompt.nothing.dimmed", AutodocPrompt.IsEnabled(n, EAutodocChoice.NothingToFix), false);
+  let p: AutodocPromptState;
+  p.canAfford = false; p.techOk = false;
+  t.Eq("prompt.poor.repairDimmed", AutodocPrompt.IsEnabled(p, EAutodocChoice.Repair), false);
+  t.Eq("prompt.notech.haggleDimmed", AutodocPrompt.IsEnabled(p, EAutodocChoice.Haggle), false);
+  t.Eq("prompt.leave.alwaysOn", AutodocPrompt.IsEnabled(p, EAutodocChoice.Leave), true);
+}

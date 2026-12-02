@@ -20,6 +20,7 @@ public static exec func AutodocSelfTest(gi: GameInstance) -> Void {
   AutodocSelfTestTyreMemory(t, AutodocSystem.Get(gi));
   AutodocSelfTestPricing(t);
   AutodocSelfTestEligibility(t);
+  AutodocSelfTestPrompt(t);
   t.Summary();
 }
 
