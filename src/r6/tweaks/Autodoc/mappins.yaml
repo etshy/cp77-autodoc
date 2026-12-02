@@ -1,7 +1,11 @@
 # The world map only draws script pins whose look is listed in one of its filter
-# groups. Adds the vanilla tech service wrench to the service points filter, and
-# lets the static pin definition use it.
+# groups. Adds the vanilla tech service wrench to the Services filter and to the
+# Autofixer filter (Custom tab), and lets the static pin definition use it.
 WorldMap.AllServicePointsFilterGroup:
+  mappins:
+    - !append-once Mappins.PointOfInterest_ServicePointTechVariant
+
+WorldMap.AutofixerFilterGroup:
   mappins:
     - !append-once Mappins.PointOfInterest_ServicePointTechVariant
 
