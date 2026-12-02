@@ -162,3 +162,26 @@ public static exec func AutodocTraceDetach(gi: GameInstance) -> Void {
   AutodocDevStartTrace(gi, vehicle, 6.0);
   vehicle.DetachPart(n"Hood");
 }
+
+// Research: parts detach when their dent-grid cells pass a threshold (car .tweak:
+// detachableParts[].gridCells/threshold). Earlier rebuilds kept the old dents, so the
+// engine knocked the parts off again. Here: in-place repair first (stored dents
+// cleared, verified to hold), then the clear-and-switch-through rebuild, traced.
+class AutodocDevRebuildAfterRepair extends DelayCallback {
+  let gi: GameInstance;
+  func Call() -> Void {
+    AutodocLog.Info("fullRepairTest: dents cleared, now rebuilding");
+    AutodocReloadLook3(this.gi);
+  }
+}
+
+public static exec func AutodocFullRepairTest(gi: GameInstance) -> Void {
+  let vehicle = AutodocDevCar(gi);
+  if !IsDefined(vehicle) { return; }
+  AutodocDevStartTrace(gi, vehicle, 10.0);
+  AutodocInPlaceRepair.Apply(gi, vehicle);
+  AutodocLog.Info("fullRepairTest: in-place repair applied, rebuilding in 1.5 s");
+  let next = new AutodocDevRebuildAfterRepair();
+  next.gi = gi;
+  GameInstance.GetDelaySystem(gi).DelayCallback(next, 1.5, false);
+}
