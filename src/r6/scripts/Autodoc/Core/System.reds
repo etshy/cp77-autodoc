@@ -26,6 +26,7 @@ public class AutodocSystem extends ScriptableSystem {
   private let session: ref<AutodocRepairSession>;
   // Bay just repaired in (or left with "Not today"): no new offer there until V drives out.
   private let quietBay: Int32;
+  private let heartbeat: Int32; // bumped on load and session end, so old heartbeats stop
   private let mappinIds: array<NewMappinID>;
 
   private func OnAttach() -> Void {
@@ -40,9 +41,10 @@ public class AutodocSystem extends ScriptableSystem {
   }
 
   private func OnDetach() -> Void {
+    this.heartbeat += 1;
     this.session.Abort();
     this.HideMappins();
-    this.watcher.Stop();
+    this.watcher.Stop("session end");
     this.prompt.Close();
     ModSettings.UnregisterListenerToClass(this.settings);
     ModSettings.UnregisterListenerToModifications(this);
@@ -64,16 +66,44 @@ public class AutodocSystem extends ScriptableSystem {
     this.watcher.Start(this.GetGameInstance(), vehicle);
   }
 
-  public func StopWatching() -> Void {
-    this.watcher.Stop();
+  public func StopWatching(reason: String) -> Void {
+    this.watcher.Stop(reason);
+  }
+
+  // One status line in the log, for bug reports (CET console: Game.AutodocStatus()).
+  public func LogStatus() -> Void {
+    let gi = this.GetGameInstance();
+    let player = GetPlayer(gi);
+    let vehicle: wref<VehicleObject>;
+    let line = this.watcher.Describe() + ", session " + (this.session.IsActive() ? "active" : "idle")
+      + ", quiet bay " + IntToString(this.quietBay);
+    if IsDefined(player) && VehicleComponent.GetVehicle(gi, player, vehicle) {
+      line += ", V in " + TDBID.ToStringDEBUG(vehicle.GetRecordID()) + (vehicle.IsPlayerDriver() ? " (driver)" : "")
+        + ", owned " + (AutodocEligibility.IsOwned(gi, vehicle) ? "yes" : "no")
+        + ", now " + AutodocEligibility.BlockName(AutodocEligibility.Evaluate(gi, player, vehicle))
+        + ", bay here " + IntToString(AutodocBays.FindAt(this.bays, vehicle.GetWorldPosition()));
+    } else {
+      line += ", V on foot";
+    }
+    AutodocLog.Info("status: " + line);
   }
 
   // A save loaded with V already driving sends no "mounted" event: check shortly after.
   private func OnPlayerAttach(request: ref<PlayerAttachRequest>) -> Void {
     this.RefreshMappins();
+    this.heartbeat += 1;
     let check = new AutodocWatchOnLoad();
     check.gi = this.GetGameInstance();
+    check.heartbeat = this.heartbeat;
     GameInstance.GetDelaySystem(this.GetGameInstance()).DelayCallback(check, 2.0, false);
+  }
+
+  // Safety net: some scenes (police stops, cutscenes) move V in and out of the car
+  // without the usual "mounted" event, which would leave the bays dead until a reload.
+  public static func HeartbeatSeconds() -> Float { return 3.0; }
+
+  public func IsHeartbeat(token: Int32) -> Bool {
+    return token == this.heartbeat;
   }
 
   public func WatchIfDriving() -> Void {
@@ -82,6 +112,7 @@ public class AutodocSystem extends ScriptableSystem {
     let vehicle: wref<VehicleObject>;
     if IsDefined(player) && VehicleComponent.GetVehicle(gi, player, vehicle)
        && vehicle.IsPlayerDriver() && AutodocEligibility.IsOwned(gi, vehicle) && !this.watcher.IsRunning() {
+      AutodocLog.Debug("V is driving with no watcher: starting it");
       this.StartWatching(vehicle);
     }
   }
@@ -256,11 +287,13 @@ public class AutodocSystem extends ScriptableSystem {
 
 public class AutodocWatchOnLoad extends DelayCallback {
   public let gi: GameInstance;
+  public let heartbeat: Int32;
 
   public func Call() -> Void {
     let system = AutodocSystem.Get(this.gi);
-    if IsDefined(system) {
+    if IsDefined(system) && system.IsHeartbeat(this.heartbeat) {
       system.WatchIfDriving();
+      GameInstance.GetDelaySystem(this.gi).DelayCallback(this, AutodocSystem.HeartbeatSeconds(), false);
     }
   }
 }

@@ -11,6 +11,8 @@ public class AutodocBayWatcher {
   private let goodTicks: Int32;
   private let badTicks: Int32;
   private let ready: Bool;
+  private let lastIndex: Int32; // bay and block last logged, to log changes only
+  private let lastBlock: EAutodocBlock;
 
   public static func TickSeconds() -> Float {
     return 0.5;
@@ -27,17 +29,21 @@ public class AutodocBayWatcher {
   }
 
   public func Start(gi: GameInstance, vehicle: wref<VehicleObject>) -> Void {
-    this.Stop();
+    this.Stop("restart");
     this.gi = gi;
     this.vehicle = vehicle;
     this.bayIndex = -1;
+    this.lastIndex = -1;
     this.running = true;
     this.generation += 1;
     this.Schedule();
     AutodocLog.Debug("watcher started");
   }
 
-  public func Stop() -> Void {
+  public func Stop(reason: String) -> Void {
+    if this.running {
+      AutodocLog.Debug("watcher stopped: " + reason);
+    }
     if this.ready {
       this.Lose();
     }
@@ -66,12 +72,25 @@ public class AutodocBayWatcher {
     }
     let system = AutodocSystem.Get(this.gi);
     let player = GetPlayer(this.gi);
-    if !IsDefined(system) || !IsDefined(this.vehicle) || !IsDefined(player) || !this.vehicle.IsPlayerMounted() {
-      this.Stop();
+    if !IsDefined(system) || !IsDefined(player) {
+      this.Stop("no game system or player");
+      return;
+    }
+    if !IsDefined(this.vehicle) {
+      this.Stop("car gone");
+      return;
+    }
+    if !this.vehicle.IsPlayerMounted() {
+      this.Stop("V not in the car");
       return;
     }
     let index = AutodocBays.FindAt(system.GetBays(), this.vehicle.GetWorldPosition());
     let block = index >= 0 ? AutodocEligibility.Evaluate(this.gi, player, this.vehicle) : EAutodocBlock.NotDriver;
+    if index >= 0 && (index != this.lastIndex || !Equals(block, this.lastBlock)) {
+      AutodocLog.Debug("in bay " + IntToString(index) + ": " + AutodocEligibility.BlockName(block));
+    }
+    this.lastIndex = index;
+    this.lastBlock = block;
     if index < 0 || !Equals(block, EAutodocBlock.None) || (this.ready && index != this.bayIndex) {
       // Once ready, a car settling or rocking on the bay edge must stay bad for
       // 1 s before the offer goes away, or the prompt would flicker.
@@ -84,9 +103,6 @@ public class AutodocBayWatcher {
         this.Lose();
       }
       this.badTicks = 0;
-      if index >= 0 && !AutodocEligibility.IsSilent(block) && this.goodTicks > 0 {
-        AutodocLog.Debug("in bay but blocked: " + AutodocEligibility.BlockName(block));
-      }
       this.goodTicks = 0;
       this.bayIndex = index;
     } else {
@@ -99,6 +115,13 @@ public class AutodocBayWatcher {
       }
     }
     this.Schedule();
+  }
+
+  // One line for bug reports (Game.AutodocStatus()).
+  public func Describe() -> String {
+    let car = IsDefined(this.vehicle) ? TDBID.ToStringDEBUG(this.vehicle.GetRecordID()) : "none";
+    return "watcher " + (this.running ? "running" : "stopped") + ", car " + car + ", bay " + IntToString(this.bayIndex)
+      + ", last block " + AutodocEligibility.BlockName(this.lastBlock) + ", ready " + (this.ready ? "yes" : "no");
   }
 
   private func Lose() -> Void {
@@ -139,7 +162,7 @@ protected cb func OnVehicleFinishedMountingEvent(evt: ref<VehicleFinishedMountin
       system.StartWatching(vehicle);
     }
   } else {
-    system.StopWatching();
+    system.StopWatching("V got out");
   }
   return result;
 }
