@@ -109,7 +109,7 @@ It replaces the user's current mod, *Yet Another Repair Garage* (CET/Lua, Nexus 
 
 (My calls, stated to the user, not explicitly confirmed.)
 
-- **Price** = car value × damage factor × markup (start ~0.75). Car value from our own per-model table (built from vanilla data such as the game's vehicle dealer prices / vehicle class, never copied from another mod), fallback value by vehicle class for unknown models (mod cars).
+- **Price** = car value × damage factor × markup (default 0.5, user 2026-12-02). Car value from our own per-model table (built from vanilla data such as the game's vehicle dealer prices / vehicle class, never copied from another mod), fallback value by vehicle class for unknown models (mod cars).
 - **Choice hub while mounted**: vanilla already shows dialogue choices while V sits in a car (quest scenes), so the mounted hub is the expected path. If the spike shows it can't be done, fall back to a vanilla-style "hold [key] — Autodoc" prompt that opens the same choices once stopped. Moving to the on-foot path is **not** an acceptable fallback for v1 without asking the user.
 - **Vanguard Auto damage persistence**: Vanguard's code is sealed (compiled RED4ext plugin + encrypted resources), so it can't be read or hooked by name. Test first (repair → save → reload → resummon). If it re-applies damage, stop and bring it to the user; don't build a workaround (e.g. re-repair on every spawn) without their OK. Vanguard is not a dependency.
 - **State that must survive the swap**: CrystalCoat paint/livery (expected to persist, since it's stored per garage vehicle — verify in game). Radio station and lights: nice-to-have restore. **Hide the prompt when the car has any passenger** (companion/hangout mods) so the swap never has to handle NPCs.

@@ -5,11 +5,11 @@ public class AutodocSettings {
   @runtimeProperty("ModSettings.mod", "Autodoc")
   @runtimeProperty("ModSettings.category", "Prices")
   @runtimeProperty("ModSettings.displayName", "Price markup")
-  @runtimeProperty("ModSettings.description", "Repair price as a share of the vehicle's value, scaled by damage. 0.75 = a wrecked car costs 75% of its value.")
+  @runtimeProperty("ModSettings.description", "Repair price as a share of the vehicle's value, scaled by damage. 0.5 = a wrecked car costs half its value.")
   @runtimeProperty("ModSettings.step", "0.05")
   @runtimeProperty("ModSettings.min", "0.25")
   @runtimeProperty("ModSettings.max", "2.0")
-  public let markup: Float = 0.75;
+  public let markup: Float = 0.5;
 
   @runtimeProperty("ModSettings.mod", "Autodoc")
   @runtimeProperty("ModSettings.category", "Prices")
