@@ -202,7 +202,9 @@ public func AutodocSelfTestPrompt(t: ref<AutodocTest>) -> Void {
   t.Eq("prompt.full.second", EnumInt(lines[1]), EnumInt(EAutodocChoice.Haggle));
   t.Eq("prompt.full.last", EnumInt(lines[2]), EnumInt(EAutodocChoice.Leave));
   s.haggleUsed = true;
-  t.Eq("prompt.haggled.count", ArraySize(AutodocPrompt.Lines(s)), 2);
+  // Keep the result in a local: ArraySize() straight on a call result read 0 in game.
+  let haggledLines = AutodocPrompt.Lines(s);
+  t.Eq("prompt.haggled.count", ArraySize(haggledLines), 2);
   let n: AutodocPromptState;
   n.nothingToFix = true; n.haggleShown = true;
   let nl = AutodocPrompt.Lines(n);
