@@ -233,3 +233,13 @@ public func AutodocSelfTestSwap(t: ref<AutodocTest>) -> Void {
   t.Eq("swap.yaw.turned", AutodocSwap.IsAligned(90.0, 96.0), false);
   t.Eq("swap.placed.far", AutodocSwap.IsPlaced(new Vector4(103.0, 200.0, 10.0, 1.0), bay), false);
 }
+
+// Task 9: what a confirmed repair does.
+public func AutodocSelfTestSession(t: ref<AutodocTest>) -> Void {
+  t.Eq("plan.inPlace", EnumInt(AutodocRepairSession.Plan(false, false, 1000, 500)), EnumInt(EAutodocPlan.InPlace));
+  t.Eq("plan.swap", EnumInt(AutodocRepairSession.Plan(true, false, 1000, 500)), EnumInt(EAutodocPlan.Swap));
+  t.Eq("plan.blocked", EnumInt(AutodocRepairSession.Plan(true, true, 1000, 500)), EnumInt(EAutodocPlan.Blocked));
+  t.Eq("plan.noMoney", EnumInt(AutodocRepairSession.Plan(false, false, 100, 500)), EnumInt(EAutodocPlan.NoMoney));
+  t.Eq("plan.exactMoney", EnumInt(AutodocRepairSession.Plan(false, false, 500, 500)), EnumInt(EAutodocPlan.InPlace));
+  t.Eq("plan.restrictedButInPlace", EnumInt(AutodocRepairSession.Plan(false, true, 1000, 500)), EnumInt(EAutodocPlan.InPlace));
+}

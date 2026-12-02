@@ -22,6 +22,10 @@ public class AutodocSystem extends ScriptableSystem {
   private let offerVehicle: wref<VehicleObject>;
   private let offerBay: Int32;
   private let offerHaggled: Bool;
+  private let offerPrice: Int32;
+  private let session: ref<AutodocRepairSession>;
+  // Bay just repaired in (or left with "Not today"): no new offer there until V drives out.
+  private let quietBay: Int32;
 
   private func OnAttach() -> Void {
     this.settings = new AutodocSettings();
@@ -30,9 +34,12 @@ public class AutodocSystem extends ScriptableSystem {
     this.bays = AutodocBays.Load();
     this.watcher = new AutodocBayWatcher();
     this.prompt = new AutodocPrompt();
+    this.session = new AutodocRepairSession();
+    this.quietBay = -1;
   }
 
   private func OnDetach() -> Void {
+    this.session.Abort();
     this.watcher.Stop();
     this.prompt.Close();
     ModSettings.UnregisterListenerToClass(this.settings);
@@ -79,6 +86,9 @@ public class AutodocSystem extends ScriptableSystem {
   // V has stopped in a bay for 1 s: offer the repair.
   public func OnBayReady(bayIndex: Int32, vehicle: wref<VehicleObject>) -> Void {
     AutodocLog.Info("bay ready " + AutodocText.Get(this.bays[bayIndex].nameKey));
+    if this.session.IsActive() || bayIndex == this.quietBay {
+      return;
+    }
     this.Offer(vehicle, bayIndex);
   }
 
@@ -94,7 +104,11 @@ public class AutodocSystem extends ScriptableSystem {
   public func OnBayLost() -> Void {
     AutodocLog.Info("bay lost");
     this.prompt.Close();
-    this.offerVehicle = null;
+    if !this.session.IsActive() {
+      // A swap gets V out of the car (watcher stops): only a real drive-off clears it.
+      this.quietBay = -1;
+      this.offerVehicle = null;
+    }
   }
 
   // Fresh quote, money and Technical Ability every time the prompt opens.
@@ -124,6 +138,7 @@ public class AutodocSystem extends ScriptableSystem {
     let state = this.BuildOffer(this.offerVehicle, this.offerHaggled);
     AutodocLog.Debug("offer price=" + IntToString(state.price) + " money=" + IntToString(state.money)
       + " tech=" + IntToString(state.techScore) + "/" + IntToString(state.techRequired) + " haggled=" + BoolToString(state.haggleUsed));
+    this.offerPrice = state.price;
     this.prompt.Open(this.GetGameInstance(), state);
   }
 
@@ -136,12 +151,43 @@ public class AutodocSystem extends ScriptableSystem {
         this.ShowOffer();
         break;
       case EAutodocChoice.Repair:
-        // Task 9 runs the repair session here.
-        this.prompt.Close();
+        this.StartRepair();
         break;
       default:
         // Leave: hidden until V drives out of the bay and back in.
+        this.quietBay = this.offerBay;
         this.prompt.Close();
+    }
+  }
+
+  // Price and money are checked again now: if the price went up since the prompt
+  // opened (more damage), the prompt is refreshed instead of charging more.
+  private func StartRepair() -> Void {
+    let vehicle = this.offerVehicle;
+    if !IsDefined(vehicle) {
+      this.prompt.Close();
+      return;
+    }
+    let fresh = this.BuildOffer(vehicle, this.offerHaggled);
+    if fresh.price > this.offerPrice {
+      AutodocLog.Info("price changed " + IntToString(this.offerPrice) + " -> " + IntToString(fresh.price) + ": showing the new one");
+      this.ShowOffer();
+      return;
+    }
+    let bay: AutodocBay;
+    if this.offerBay >= 0 {
+      bay = this.bays[this.offerBay];
+    } else {
+      // Dev test outside a bay: the car's own spot.
+      bay.position = vehicle.GetWorldPosition();
+      bay.yaw = vehicle.GetWorldYaw();
+    }
+    this.prompt.Close();
+    if fresh.nothingToFix {
+      return;
+    }
+    if this.session.Begin(this.GetGameInstance(), vehicle, bay, fresh.price, this.offerHaggled) {
+      this.quietBay = this.offerBay;
     }
   }
 
