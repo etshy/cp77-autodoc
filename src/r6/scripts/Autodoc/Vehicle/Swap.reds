@@ -27,6 +27,7 @@ public class AutodocSwap {
   private let waitTicks: Int32;
   private let attempt: Int32;
   private let turnTries: Int32;
+  private let stopTicks: Int32;
   private let finished: Bool;
 
   // Lift like vanilla (+0.25 m), more when refused: attempts 1-3, 4-6, 7-10.
@@ -160,6 +161,7 @@ public class AutodocSwap {
       case n"Spawn": this.Spawn(); break;
       case n"Wait": this.Wait(); break;
       case n"Mount": this.Mount(); break;
+      case n"Stop": this.Stop(); break;
       case n"Place": this.Place(); break;
       default: break;
     }
@@ -227,7 +229,30 @@ public class AutodocSwap {
     request.mountData = new MountEventData();
     request.mountData.isInstant = true;
     GameInstance.GetMountingFacility(this.gi).Mount(request);
-    this.Next(n"Place", 0.5);
+    this.Next(n"Stop", 0.5);
+  }
+
+  // Step 4b: the fresh car arrives driving its call-car route. Teleporting it
+  // while it still moves or turns keeps that momentum and spins it off the bay's
+  // heading, so brake it to a full stop first (max 3 s).
+  private func Stop() -> Void {
+    let car = this.found;
+    if !IsDefined(car) {
+      AutodocLog.Info("swap failed: the fresh car vanished");
+      this.Finish(EAutodocSwapResult.Failed, null);
+      return;
+    }
+    if this.stopTicks == 0 {
+      car.ForceBrakesUntilStoppedOrFor(3.0);
+    }
+    let speed = Vector4.Length(car.GetLinearVelocity());
+    if speed > 0.2 && this.stopTicks < 12 {
+      this.stopTicks += 1;
+      this.Next(n"Stop", 0.25);
+      return;
+    }
+    AutodocLog.Info("swap: car stopped (" + FloatToStringPrec(speed, 2) + " m/s) after " + IntToString(this.stopTicks) + " checks");
+    this.Next(n"Place", 0.0);
   }
 
   // Step 5: car + V to the bay; check 0.5 s later whether it stuck, retry lifted.
@@ -253,6 +278,7 @@ public class AutodocSwap {
       let again = this.target;
       again.Z += AutodocSwap.Lift(1);
       GameInstance.GetTeleportationFacility(this.gi).Teleport(car, again, this.rot);
+      car.ForceBrakesFor(1.0);
       this.Next(n"Place", 0.5);
       return;
     }
@@ -266,6 +292,7 @@ public class AutodocSwap {
     lifted.Z += AutodocSwap.Lift(this.attempt);
     car.PhysicsWakeUp();
     GameInstance.GetTeleportationFacility(this.gi).Teleport(car, lifted, this.rot);
+    car.ForceBrakesFor(1.0);
     this.Next(n"Place", 0.5);
   }
 
