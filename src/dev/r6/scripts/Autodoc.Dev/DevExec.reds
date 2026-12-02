@@ -21,6 +21,7 @@ public static exec func AutodocSelfTest(gi: GameInstance) -> Void {
   AutodocSelfTestPricing(t);
   AutodocSelfTestEligibility(t);
   AutodocSelfTestPrompt(t);
+  AutodocSelfTestSwap(t);
   t.Summary();
 }
 

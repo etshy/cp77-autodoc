@@ -5,9 +5,11 @@
 # NOTE: on a compile error scc.exe shows a Windows error popup titled
 # "Compilation error". That popup comes from this check, not from the game.
 #
-# Usage: pwsh tools/check.ps1 [-Dev]
-#   -Dev  also compiles src/dev (dev-only scripts: logging, self-test, probe)
-param([switch]$Dev)
+# Usage: pwsh tools/check.ps1 [-Dev] [-Extra <folder>]
+#   -Dev    also compiles src/dev (dev-only scripts: logging, self-test, probe)
+#   -Extra  also compiles another mod's .reds (e.g. a disabled persistence mod in
+#           Vortex staging) to check our @if(ModuleExists(...)) branches
+param([switch]$Dev, [string]$Extra)
 
 $ErrorActionPreference = 'Stop'
 $game = if ($env:CP2077_PATH) { $env:CP2077_PATH } else { 'H:\SteamLibrary\steamapps\common\Cyberpunk 2077' }
@@ -31,6 +33,12 @@ foreach ($name in $deps.Keys) {
     $dest = Join-Path $scripts "_deps\$name"
     New-Item -ItemType Directory -Force $dest | Out-Null
     Get-ChildItem $deps[$name] -Filter *.reds -Recurse | Copy-Item -Destination $dest
+}
+
+if ($Extra) {
+    $dest = Join-Path $scripts '_deps\Extra'
+    New-Item -ItemType Directory -Force $dest | Out-Null
+    Get-ChildItem $Extra -Filter *.reds -Recurse | Copy-Item -Destination $dest
 }
 
 Copy-Item -Recurse (Join-Path $repo 'src\r6\scripts\*') $scripts

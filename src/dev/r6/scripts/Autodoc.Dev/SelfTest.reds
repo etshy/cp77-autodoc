@@ -217,3 +217,16 @@ public func AutodocSelfTestPrompt(t: ref<AutodocTest>) -> Void {
   t.Eq("prompt.notech.haggleDimmed", AutodocPrompt.IsEnabled(p, EAutodocChoice.Haggle), false);
   t.Eq("prompt.leave.alwaysOn", AutodocPrompt.IsEnabled(p, EAutodocChoice.Leave), true);
 }
+
+// Task 8: swap placement rules.
+public func AutodocSelfTestSwap(t: ref<AutodocTest>) -> Void {
+  t.Eq("swap.lift.first", AutodocSwap.Lift(1), 0.25);
+  t.Eq("swap.lift.fourth", AutodocSwap.Lift(4), 0.5);
+  t.Eq("swap.lift.tenth", AutodocSwap.Lift(10), 1.0);
+  t.Eq("swap.maxAttempts", AutodocSwap.MaxPlaceAttempts(), 10);
+  t.Eq("swap.maxWait15s", AutodocSwap.MaxWaitTicks(), 60);
+  let bay = new Vector4(100.0, 200.0, 10.0, 1.0);
+  t.Eq("swap.placed.close", AutodocSwap.IsPlaced(new Vector4(101.0, 201.0, 11.0, 1.0), bay), true);
+  t.Eq("swap.placed.heightIgnored", AutodocSwap.IsPlaced(new Vector4(100.0, 200.0, 30.0, 1.0), bay), true);
+  t.Eq("swap.placed.far", AutodocSwap.IsPlaced(new Vector4(103.0, 200.0, 10.0, 1.0), bay), false);
+}
