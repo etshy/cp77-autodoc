@@ -164,3 +164,25 @@ public func AutodocSelfTestPricing(t: ref<AutodocTest>) -> Void {
   t.Eq("value.typical.car", AutodocPricing.ChooseValue(0, 0, 0, 0.0, car), 41000);
   t.Eq("value.typical.bike", AutodocPricing.ChooseValue(0, 0, 0, 0.0, bike), 66000);
 }
+
+// Task 6: eligibility (first failing check wins, in EAutodocBlock order).
+public func AutodocSelfTestEligibility(t: ref<AutodocTest>) -> Void {
+  // FromFacts(isDriver, owned, speed, passengers, combat, heat, quest, summonUnavailable, swapNeeded)
+  t.Eq("elig.allGood", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.None));
+  t.Eq("elig.notOwned", EnumInt(AutodocEligibility.FromFacts(true, false, 0.0, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.NotOwned));
+  t.Eq("elig.moving", EnumInt(AutodocEligibility.FromFacts(true, true, 2.0, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.Moving));
+  t.Eq("elig.slowEnough", EnumInt(AutodocEligibility.FromFacts(true, true, 0.4, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.None));
+  t.Eq("elig.passengers", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 1, false, 0, false, false, false)), EnumInt(EAutodocBlock.Passengers));
+  t.Eq("elig.order.driverFirst", EnumInt(AutodocEligibility.FromFacts(false, false, 0.0, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.NotDriver));
+  t.Eq("elig.combat", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, true, 0, false, false, false)), EnumInt(EAutodocBlock.Combat));
+  t.Eq("elig.wanted", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 1, false, false, false)), EnumInt(EAutodocBlock.Wanted));
+  t.Eq("elig.quest", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 0, true, false, false)), EnumInt(EAutodocBlock.Quest));
+  // Summoning blocked only matters when the repair needs a swap.
+  t.Eq("elig.summon.swap", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 0, false, true, true)), EnumInt(EAutodocBlock.SummonRestricted));
+  t.Eq("elig.summon.inPlace", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 0, false, true, false)), EnumInt(EAutodocBlock.None));
+  // NotDriver and NotOwned are silent (no prompt, no line).
+  t.Eq("elig.silent.notOwned", AutodocEligibility.IsSilent(EAutodocBlock.NotOwned), true);
+  t.Eq("elig.silent.combat", AutodocEligibility.IsSilent(EAutodocBlock.Combat), false);
+  // Dwell: ready after 1 s of continuous eligibility at 0.5 s ticks.
+  t.Eq("dwell.ticks", AutodocBayWatcher.TicksToReady(), 2);
+}
