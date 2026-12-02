@@ -171,6 +171,14 @@ edmod	weaksase\gameplay\static_data\database\`.
 - `vehicleController.script`: `vehicleControllerPS` power state (Default/On/Disabled/Destroyed), lights, alarm — polish only (lights/engine during fade), no damage data.
 - Per-car destruction: `vehicles/cars/<model>.tweak` → `destruction = Vehicle.VehicleDestructionParams<Model>` (glass list with components and thresholds, detachable parts, wheels with `hitsToFlatten`).
 
+## Compatibility with vehicle-persistence mods (2026-12-02)
+
+- **Improved Vehicle Persistence (FIX, Nexus 32527, read from source):** keeps cars from despawning by *stashing* them: it calls `VehicleSystem.EnablePlayerVehicleID(id, false, false)` (Codeware) so the game no longer lists them as unlocked, keeps its own persistent list, and sets `VehicleComponentPS.SetIsPlayerVehicle(true)` on attach. It re-owns a car (`EnablePlayerVehicleID(id, true, false)`) only when the player picks it in the garage menu (`ReleaseForSelection`). It `@replaceMethod`s `VehicleSystem.IsSummoningVehiclesRestricted`.
+  - **Consequence 1 — ownership check:** with IVP, `IsVehiclePlayerUnlocked(recordID)` is **false** for stashed cars. Eligibility must accept `IsVehiclePlayerUnlocked(recordID) || vehicle.IsPlayerVehicle()` (the PS flag IVP sets). Task 6 changes accordingly.
+  - **Consequence 2 — swap:** `SpawnPlayerVehicle` on a stashed (disabled) car will likely fail. Before the swap, re-own it with `EnablePlayerVehicleID(id, true, false)` (IVP re-stashes it on its next sync), or call IVP's `ReleaseForSelection` when the module exists (`@if(ModuleExists("VehiclePersistence.System"))`). Test with IVP enabled before release.
+  - Our tyre/part hooks (`OnGameAttach`, etc.) are `@wrapMethod` like IVP's, so they chain.
+- **Vanguard Auto:** logic is encrypted (sealed `.bin` + `VanguardRuntime.dll`); not inspected by choice. Known only from behaviour: logs `damage marked`, recognises swapped cars as INSURED, does not cause the dent/tyre restores (verified with it disabled). Compatibility = black-box tests, or ask the author (Cyb3rPho3nix) for a supported hook.
+
 ## Modded cars
 
 - Dealer-mod cars (TweakXL/ArchiveXL records) that V owns are normal player vehicles: `IsVehiclePlayerUnlocked`, despawn/spawn by record ID, and `Entity/Attached` by record ID should all work the same. **Must be tested with at least two mod cars** the user owns (e.g. a dealer-mod Supra/Evo) — mod cars sometimes have incomplete destruction/door setups.
