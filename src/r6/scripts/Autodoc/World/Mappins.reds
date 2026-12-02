@@ -15,8 +15,8 @@ public abstract class AutodocMappins {
     }
     for bay in bays {
       let data: MappinData;
-      // Same definition as vanilla vendors: map + minimap, no floating icon in the world.
-      data.mappinType = t"Mappins.StaticPointOfInterestMappinDefinition";
+      // The world map only shows it because mappins.yaml adds the wrench to its service filter.
+      data.mappinType = t"Mappins.DefaultStaticMappin";
       data.variant = AutodocMappins.Variant();
       data.active = true;
       data.debugCaption = "Autodoc|" + bay.nameKey;

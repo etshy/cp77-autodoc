@@ -11,8 +11,6 @@ Autodoc.Bays.list:
     - Autodoc.Bays.northside_hiddencanal
     - Autodoc.Bays.northside1
     - Autodoc.Bays.northside2
-    - Autodoc.Bays.northside3
-    - Autodoc.Bays.northside4
 
 Autodoc.Bays.northside_hiddencanal.position:
   $type: Vector3
@@ -43,26 +41,6 @@ Autodoc.Bays.northside2.yaw:
 Autodoc.Bays.northside2.nameKey:
   $type: String
   $value: Autodoc-Bay-northside2
-
-Autodoc.Bays.northside3.position:
-  $type: Vector3
-  $value: { x: -658.83, y: 2501.33, z: 54.18 }
-Autodoc.Bays.northside3.yaw:
-  $type: Float
-  $value: -41.6
-Autodoc.Bays.northside3.nameKey:
-  $type: String
-  $value: Autodoc-Bay-northside3
-
-Autodoc.Bays.northside4.position:
-  $type: Vector3
-  $value: { x: -516.79, y: 2434.84, z: 56.79 }
-Autodoc.Bays.northside4.yaw:
-  $type: Float
-  $value: -134.3
-Autodoc.Bays.northside4.nameKey:
-  $type: String
-  $value: Autodoc-Bay-northside4
 
 Autodoc.Bays.kabuki_hidden1.position:
   $type: Vector3
