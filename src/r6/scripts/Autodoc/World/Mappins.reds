@@ -1,6 +1,6 @@
 module Autodoc
 
-// Map and minimap pins for the bays (vanilla "tech" service icon). Script pins
+// Map and minimap pins for the bays (vanilla "tech" service icon, like a vendor). Script pins
 // are not saved, so they are registered again each session.
 public abstract class AutodocMappins {
   public static func Variant() -> gamedataMappinVariant {
@@ -15,7 +15,8 @@ public abstract class AutodocMappins {
     }
     for bay in bays {
       let data: MappinData;
-      data.mappinType = t"Mappins.DefaultStaticMappin";
+      // Same definition as vanilla vendors: map + minimap, no floating icon in the world.
+      data.mappinType = t"Mappins.StaticPointOfInterestMappinDefinition";
       data.variant = AutodocMappins.Variant();
       data.active = true;
       data.debugCaption = "Autodoc|" + bay.nameKey;
