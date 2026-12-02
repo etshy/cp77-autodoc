@@ -155,3 +155,29 @@ public static exec func AutodocTyreMeshFix(gi: GameInstance) -> Void {
   AutodocLog.Info("tyres-probe: mesh fix applied");
   AutodocDevTyreDump(vehicle);
 }
+
+// CET console: Game.AutodocQuote() — value sources and repair price for the car
+// V sits in or looks at.
+public static exec func AutodocQuote(gi: GameInstance) -> Void {
+  let vehicle = AutodocDevNearestOwnCar(gi);
+  if !IsDefined(vehicle) { return; }
+  let id = vehicle.GetRecordID();
+  let type = IsDefined(vehicle as BikeObject) ? gamedataVehicleType.Bike : gamedataVehicleType.Car;
+  let shortName = StrAfterFirst(TDBID.ToStringDEBUG(id), ".");
+  let record = TweakDBInterface.GetVehicleRecord(id);
+  let hp = IsDefined(record) && IsDefined(record.VehicleUIData()) ? record.VehicleUIData().Horsepower() : 0.0;
+  AutodocLog.Info("quote: " + shortName
+    + " override=" + IntToString(TweakDBInterface.GetInt(TDBID.Create("Autodoc.Values." + shortName), 0))
+    + " vanilla=" + IntToString(TweakDBInterface.GetInt(TDBID.Create("EconomicAssignment." + shortName + ".overrideValue"), 0))
+    + " dealerPrice=" + IntToString(TweakDBInterface.GetInt(id + t".dealerPrice", 0))
+    + " hp=" + FloatToStringPrec(hp, 0));
+  let value = AutodocPricing.VehicleValue(id, type);
+  let d = AutodocDamageScanner.Scan(gi, vehicle);
+  let factor = AutodocPricing.DamageFactor(d);
+  let s = AutodocSystem.Get(gi).GetSettings();
+  AutodocLog.Info("quote: value=" + IntToString(value) + " damageFactor=" + FloatToStringPrec(factor, 3)
+    + " (health=" + FloatToStringPrec(d.health, 2) + " missing=" + IntToString(d.detachedParts)
+    + " flat=" + IntToString(d.flatTyres) + " glass=" + IntToString(d.brokenGlass) + " swap=" + BoolToString(d.needsSwap) + ")"
+    + " price=" + IntToString(AutodocPricing.Quote(value, factor, s.markup, false, s.haggleDiscount))
+    + " haggled=" + IntToString(AutodocPricing.Quote(value, factor, s.markup, true, s.haggleDiscount)));
+}

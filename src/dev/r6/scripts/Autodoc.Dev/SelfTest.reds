@@ -139,3 +139,27 @@ public func AutodocSelfTestTyreMemory(t: ref<AutodocTest>, system: ref<AutodocSy
   t.Eq("tyreMemory.puncture.noRecentHit", AutodocTyres.IsRealPuncture(10.0, 12.0), false);
   t.Eq("tyreMemory.puncture.neverHit", AutodocTyres.IsRealPuncture(0.0, 300.0), false);
 }
+
+// Task 5: pricing.
+public func AutodocSelfTestPricing(t: ref<AutodocTest>) -> Void {
+  t.Eq("price.quote.half", AutodocPricing.Quote(20000, 0.5, 0.75, false, 0.25), 7500);
+  t.Eq("price.quote.haggled", AutodocPricing.Quote(20000, 0.5, 0.75, true, 0.25), 5625);
+  t.Eq("price.quote.minimum", AutodocPricing.Quote(20000, 0.001, 0.75, false, 0.25), 100);
+  t.Eq("price.quote.undamagedFree", AutodocPricing.Quote(20000, 0.0, 0.75, false, 0.25), 0);
+
+  // A car missing only a door is never free.
+  t.Eq("price.factor.oneMissingPart", AutodocPricing.DamageFactor(AutodocDamage.Make(1.0, 1, 0, 0)), 0.08);
+  t.Eq("price.factor.wreckClamped", AutodocPricing.DamageFactor(AutodocDamage.Make(0.0, 4, 4, 0)), 1.0);
+  t.Eq("price.factor.undamaged", AutodocPricing.DamageFactor(AutodocDamage.Make(1.0, 0, 0, 0)), 0.0);
+
+  // Value: user override > vanilla price > Virtual Car Dealer dealerPrice > horsepower estimate > type typical.
+  let car = gamedataVehicleType.Car;
+  let bike = gamedataVehicleType.Bike;
+  t.Eq("value.override", AutodocPricing.ChooseValue(5000, 38000, 70000, 407.0, car), 5000);
+  t.Eq("value.vanilla", AutodocPricing.ChooseValue(0, 38000, 70000, 407.0, car), 38000);
+  t.Eq("value.dealer", AutodocPricing.ChooseValue(0, 0, 70000, 407.0, car), 70000);
+  t.Eq("value.hp.car", AutodocPricing.ChooseValue(0, 0, 0, 400.0, car), 48800);
+  t.Eq("value.hp.bike", AutodocPricing.ChooseValue(0, 0, 0, 100.0, bike), 32600);
+  t.Eq("value.typical.car", AutodocPricing.ChooseValue(0, 0, 0, 0.0, car), 41000);
+  t.Eq("value.typical.bike", AutodocPricing.ChooseValue(0, 0, 0, 0.0, bike), 66000);
+}
