@@ -161,7 +161,8 @@ Damage state the game keeps, and what clears it (all in vanilla `vehicleComponen
 
 ## REDmod data findings (2026-12-02)
 
-Source: `<game>	oolsedmod	weaksase\gameplay\static_data\database\`.
+Source: `<game>/tools/redmod/tweaks/base/gameplay/static_data/database/`.
+edmod	weaksase\gameplay\static_data\database\`.
 - `vehicles/summon_setup.tweak` (`Vehicle.summon_setup`): vanilla summon **repairs/replaces** cars natively (`silentRepairTreshold 60`, `repairCostMultiplier`, `repairCooldownMax 300`, messages RepairCost/FreeRepair/Replacement). No script entry point — engine only. Also `simpleSpawn` (false) + `simpleSpawnDistanceMin 5` / `simpleSpawnBehindPlayerDistanceMax 50`: candidate to spawn the swap car right behind V (flip via TweakXL at runtime, test). `spawnDistanceMin/Max 30–100` = where a new car is created; `summonDistanceMin/Max 25–250` = range where an existing car drives to V. No vanilla fee was seen during our respawn.
 - `vehicles/vehicle_destruction.tweak` (`Vehicle.vehicle_destruction_percentage_weights`): the game's own damage metric weights — grid 40, detachable parts 30, windows 15, wheels 10, lights 5; first flat at 50 % health, second at 25 %; puncture chance 0.25. **Use for the pricing damage factor (Task 5).**
 - Car prices: `content_assignment/vehicle_assignments.tweak`, package `EconomicAssignment`, one `ValueAssignment` per player car with `overrideValue` (e.g. Alvarado 38000, Type-66 Nomad 99000), tiers Tier1–4 = 20k/50k/100k/200k. Read with `TweakDBInterface.GetInt(EconomicAssignment.<record>.overrideValue)`. **Use for vehicle value (Task 5)**; modded cars without one fall back to type defaults.
