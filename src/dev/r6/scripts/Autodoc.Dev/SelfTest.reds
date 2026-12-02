@@ -158,7 +158,8 @@ public func AutodocSelfTestPricing(t: ref<AutodocTest>) -> Void {
   t.Eq("value.override", AutodocPricing.ChooseValue(5000, 38000, 70000, 407.0, car), 5000);
   t.Eq("value.vanilla", AutodocPricing.ChooseValue(0, 38000, 70000, 407.0, car), 38000);
   t.Eq("value.dealer", AutodocPricing.ChooseValue(0, 0, 70000, 407.0, car), 70000);
-  t.Eq("value.hp.car", AutodocPricing.ChooseValue(0, 0, 0, 400.0, car), 48800);
+  // 350 hp: 44499.9 -> 44500, far from a rounding edge (400 hp sat on one: 48755.8).
+  t.Eq("value.hp.car", AutodocPricing.ChooseValue(0, 0, 0, 350.0, car), 44500);
   t.Eq("value.hp.bike", AutodocPricing.ChooseValue(0, 0, 0, 100.0, bike), 32600);
   t.Eq("value.typical.car", AutodocPricing.ChooseValue(0, 0, 0, 0.0, car), 41000);
   t.Eq("value.typical.bike", AutodocPricing.ChooseValue(0, 0, 0, 0.0, bike), 66000);
