@@ -9,6 +9,7 @@ public class AutodocBayWatcher {
   private let generation: Int32;
   private let bayIndex: Int32; // -1 when not in a bay (set in Start/Stop)
   private let goodTicks: Int32;
+  private let badTicks: Int32;
   private let ready: Bool;
 
   public static func TickSeconds() -> Float {
@@ -17,6 +18,11 @@ public class AutodocBayWatcher {
 
   // 1 s of continuous eligibility before the prompt (ticks of 0.5 s).
   public static func TicksToReady() -> Int32 {
+    return 2;
+  }
+
+  // Once ready, 1 s of continuous ineligibility before the offer is withdrawn.
+  public static func TicksToLose() -> Int32 {
     return 2;
   }
 
@@ -40,6 +46,7 @@ public class AutodocBayWatcher {
     this.vehicle = null;
     this.bayIndex = -1;
     this.goodTicks = 0;
+    this.badTicks = 0;
   }
 
   public func IsRunning() -> Bool {
@@ -66,15 +73,24 @@ public class AutodocBayWatcher {
     let index = AutodocBays.FindAt(system.GetBays(), this.vehicle.GetWorldPosition());
     let block = index >= 0 ? AutodocEligibility.Evaluate(this.gi, player, this.vehicle) : EAutodocBlock.NotDriver;
     if index < 0 || !Equals(block, EAutodocBlock.None) || (this.ready && index != this.bayIndex) {
+      // Once ready, a car settling or rocking on the bay edge must stay bad for
+      // 1 s before the offer goes away, or the prompt would flicker.
       if this.ready {
+        this.badTicks += 1;
+        if this.badTicks < AutodocBayWatcher.TicksToLose() {
+          this.Schedule();
+          return;
+        }
         this.Lose();
       }
+      this.badTicks = 0;
       if index >= 0 && !AutodocEligibility.IsSilent(block) && this.goodTicks > 0 {
         AutodocLog.Debug("in bay but blocked: " + EnumValueToString("EAutodocBlock", Cast<Int64>(EnumInt(block))));
       }
       this.goodTicks = 0;
       this.bayIndex = index;
     } else {
+      this.badTicks = 0;
       this.bayIndex = index;
       this.goodTicks += 1;
       if !this.ready && this.goodTicks >= AutodocBayWatcher.TicksToReady() {

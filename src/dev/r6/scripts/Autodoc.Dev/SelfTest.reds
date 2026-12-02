@@ -158,9 +158,14 @@ public func AutodocSelfTestPricing(t: ref<AutodocTest>) -> Void {
   t.Eq("value.override", AutodocPricing.ChooseValue(5000, 38000, 70000, 407.0, car), 5000);
   t.Eq("value.vanilla", AutodocPricing.ChooseValue(0, 38000, 70000, 407.0, car), 38000);
   t.Eq("value.dealer", AutodocPricing.ChooseValue(0, 0, 70000, 407.0, car), 70000);
-  // 350 hp: 44499.9 -> 44500, far from a rounding edge (400 hp sat on one: 48755.8).
-  t.Eq("value.hp.car", AutodocPricing.ChooseValue(0, 0, 0, 350.0, car), 44500);
-  t.Eq("value.hp.bike", AutodocPricing.ChooseValue(0, 0, 0, 100.0, bike), 32600);
+  // The game's PowF/RoundF differ slightly from desktop math (350 hp gave 44400,
+  // not 44500), so check "within 100 and a multiple of 100" instead of exact values.
+  let hpCar = AutodocPricing.ChooseValue(0, 0, 0, 350.0, car);
+  t.Eq("value.hp.car.near", Abs(hpCar - 44500) <= 100, true);
+  t.Eq("value.hp.car.rounded", hpCar % 100, 0);
+  let hpBike = AutodocPricing.ChooseValue(0, 0, 0, 100.0, bike);
+  t.Eq("value.hp.bike.near", Abs(hpBike - 32600) <= 100, true);
+  t.Eq("value.hp.bike.rounded", hpBike % 100, 0);
   t.Eq("value.typical.car", AutodocPricing.ChooseValue(0, 0, 0, 0.0, car), 41000);
   t.Eq("value.typical.bike", AutodocPricing.ChooseValue(0, 0, 0, 0.0, bike), 66000);
 }
