@@ -27,6 +27,7 @@ public class AutodocSwap {
   private let waitTicks: Int32;
   private let attempt: Int32;
   private let turnTries: Int32;
+  private let confirmed: Bool;
   private let finished: Bool;
 
   // Lift like vanilla (+0.25 m), more when refused: attempts 1-3, 4-6, 7-10.
@@ -49,6 +50,11 @@ public class AutodocSwap {
   // ignored) and facing the bay's way within 3 degrees.
   public static func IsPlaced(carPos: Vector4, target: Vector4) -> Bool {
     return Vector4.Distance2D(carPos, target) < 2.0;
+  }
+
+  // More than 1.5 m below the bay = fell through the floor (2D distance can't see it).
+  public static func HasFallen(carZ: Float, targetZ: Float) -> Bool {
+    return carZ < targetZ - 1.5;
   }
 
   public static func IsAligned(carYaw: Float, targetYaw: Float) -> Bool {
@@ -227,7 +233,7 @@ public class AutodocSwap {
     request.mountData = new MountEventData();
     request.mountData.isInstant = true;
     GameInstance.GetMountingFacility(this.gi).Mount(request);
-    this.Next(n"Place", 0.5);
+    this.Next(n"Place", 1.0); // let the mount finish before the car moves
   }
 
   // Step 5: car + V to the bay; check 0.5 s later whether it stuck, retry lifted.
@@ -240,23 +246,36 @@ public class AutodocSwap {
     }
     // GetWorldYaw(): converting GetWorldOrientation() read 0 for every vehicle.
     let carYaw = car.GetWorldYaw();
-    let dist = Vector4.Distance2D(car.GetWorldPosition(), this.target);
-    AutodocLog.Info("swap: attempt " + IntToString(this.attempt) + " car " + FloatToStringPrec(dist, 1) + " m away, yaw "
-      + FloatToStringPrec(carYaw, 1) + " (bay " + FloatToStringPrec(this.rot.Yaw, 1) + ")");
-    // Success is the position only. A wrong heading gets one more try, never a loop:
-    // retrying until aligned lifted the car higher each time and froze the game.
-    if this.attempt > 0 && AutodocSwap.IsPlaced(car.GetWorldPosition(), this.target) {
-      if AutodocSwap.IsAligned(carYaw, this.rot.Yaw) || this.turnTries >= 1 {
-        this.Finish(EAutodocSwapResult.InBay, car);
+    let pos = car.GetWorldPosition();
+    let dist = Vector4.Distance2D(pos, this.target);
+    let fallen = AutodocSwap.HasFallen(pos.Z, this.target.Z);
+    AutodocLog.Info("swap: attempt " + IntToString(this.attempt) + " car " + FloatToStringPrec(dist, 1) + " m away, "
+      + FloatToStringPrec(pos.Z - this.target.Z, 1) + " m height, yaw " + FloatToStringPrec(carYaw, 1)
+      + " (bay " + FloatToStringPrec(this.rot.Yaw, 1) + ")" + (this.confirmed ? " [re-check]" : ""));
+    // Success is the position (and not fallen through the floor), confirmed again
+    // 1 s later. A wrong heading gets one more try, never a loop.
+    if this.attempt > 0 && AutodocSwap.IsPlaced(pos, this.target) && !fallen {
+      if !AutodocSwap.IsAligned(carYaw, this.rot.Yaw) && this.turnTries < 1 {
+        this.turnTries += 1;
+        this.confirmed = false;
+        let again = this.target;
+        again.Z += AutodocSwap.Lift(1);
+        GameInstance.GetTeleportationFacility(this.gi).Teleport(car, again, this.rot);
+        this.Next(n"Place", 0.5);
         return;
       }
-      this.turnTries += 1;
-      let again = this.target;
-      again.Z += AutodocSwap.Lift(1);
-      GameInstance.GetTeleportationFacility(this.gi).Teleport(car, again, this.rot);
-      this.Next(n"Place", 0.5);
+      if !this.confirmed {
+        this.confirmed = true;
+        this.Next(n"Place", 1.0);
+        return;
+      }
+      this.Finish(EAutodocSwapResult.InBay, car);
       return;
     }
+    if fallen {
+      AutodocLog.Info("swap: car fell below the bay, placing it again");
+    }
+    this.confirmed = false;
     if this.attempt >= AutodocSwap.MaxPlaceAttempts() {
       AutodocLog.Info("swap fallback: teleport refused " + IntToString(this.attempt) + " times, V keeps the car where it is");
       this.Finish(EAutodocSwapResult.Fallback, car);

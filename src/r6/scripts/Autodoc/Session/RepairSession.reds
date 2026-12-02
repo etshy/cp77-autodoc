@@ -7,8 +7,8 @@ public enum EAutodocPlan {
   Blocked = 3
 }
 
-// One paid repair: eyes close (the ripperdoc blackout), the car is fixed in place
-// or swapped, money is taken, the clock moves on, eyes open. Money is only taken
+// One paid repair: the screen fades to black (ripperdoc install sound), the car is
+// fixed in place or swapped, money is taken, the clock moves on, the screen fades back. Money is only taken
 // once the car is actually fixed.
 public class AutodocRepairSession extends AutodocSwapListener {
   private let gi: GameInstance;
@@ -19,11 +19,12 @@ public class AutodocRepairSession extends AutodocSwapListener {
   private let generation: Int32;
   private let active: Bool;
   private let charged: Bool;
+  private let fade: ref<AutodocFade>;
 
-  // Blackout and sound are the vanilla ripperdoc ones. The blackout is not saved,
-  // so a load during the session never leaves the screen black.
-  public static func Blackout() -> TweakDBID { return t"BaseStatusEffect.CyberwareInstallationAnimationBlackout"; }
-  public static func EyesOpen() -> TweakDBID { return t"BaseStatusEffect.CyberwareInstallationAnimationEnd"; }
+  public static func FadeOutSeconds() -> Float { return 0.8; }
+  public static func FadeInSeconds() -> Float { return 1.2; }
+
+  // The vanilla ripperdoc install sound.
   public static func Sound() -> TweakDBID { return t"BaseStatusEffect.CyberwareInstallationAnimationSFX"; }
   public static func NoDriving() -> TweakDBID { return t"GameplayRestriction.NoDriving"; }
 
@@ -73,10 +74,13 @@ public class AutodocRepairSession extends AutodocSwapListener {
     AutodocLog.Info("repair start: price " + IntToString(price) + (damage.needsSwap ? ", swap" : ", in place")
       + (haggled ? " (haggled)" : ""));
 
-    StatusEffectHelper.ApplyStatusEffect(player, AutodocRepairSession.Blackout());
+    if !IsDefined(this.fade) {
+      this.fade = new AutodocFade();
+    }
+    this.fade.Out(AutodocRepairSession.FadeOutSeconds());
     StatusEffectHelper.ApplyStatusEffect(player, AutodocRepairSession.Sound());
     StatusEffectHelper.ApplyStatusEffect(player, AutodocRepairSession.NoDriving());
-    this.Next(damage.needsSwap ? n"Swap" : n"InPlace", 1.0); // eyes fully closed first
+    this.Next(damage.needsSwap ? n"Swap" : n"InPlace", AutodocRepairSession.FadeOutSeconds() + 0.2); // fully black first
     this.Next(n"Watchdog", AutodocRepairSession.WatchdogSeconds());
     return true;
   }
@@ -129,12 +133,17 @@ public class AutodocRepairSession extends AutodocSwapListener {
   // Charges only when the car is fixed (InBay or Fallback), then opens V's eyes.
   private func End(result: EAutodocSwapResult, vehicle: wref<VehicleObject>) -> Void {
     let player = GetPlayer(this.gi);
+    let settings = AutodocSystem.Get(this.gi).GetSettings();
     if !Equals(result, EAutodocSwapResult.Failed) && IsDefined(player) {
-      GameInstance.GetTransactionSystem(this.gi).RemoveItem(player, MarketSystem.Money(), this.price);
-      this.charged = true;
-      AutodocRepairSession.SkipTime(this.gi, AutodocSystem.Get(this.gi).GetSettings().timeSkipHours);
+      if settings.freeRepairs {
+        AutodocLog.Info("free repairs on (Mod Settings > Debug): not charging " + IntToString(this.price));
+      } else {
+        GameInstance.GetTransactionSystem(this.gi).RemoveItem(player, MarketSystem.Money(), this.price);
+        this.charged = true;
+      }
+      AutodocRepairSession.SkipTime(this.gi, settings.timeSkipHours);
     }
-    this.Release();
+    this.Release(false);
     switch result {
       case EAutodocSwapResult.Fallback:
         AutodocNotify.Show(this.gi, AutodocText.Get("Autodoc-Msg-ParkedOutFront"));
@@ -156,19 +165,24 @@ public class AutodocRepairSession extends AutodocSwapListener {
     if IsDefined(this.swap) {
       this.swap.Cancel();
     }
-    this.Release();
+    this.Release(true);
     AutodocLog.Info("repair aborted" + (this.charged ? "" : ", not charged"));
   }
 
-  private func Release() -> Void {
+  private func Release(instant: Bool) -> Void {
     this.active = false;
     this.generation += 1;
     this.swap = null;
     let player = GetPlayer(this.gi);
     if IsDefined(player) {
       StatusEffectHelper.RemoveStatusEffect(player, AutodocRepairSession.NoDriving());
-      StatusEffectHelper.RemoveStatusEffect(player, AutodocRepairSession.Blackout());
-      StatusEffectHelper.ApplyStatusEffect(player, AutodocRepairSession.EyesOpen());
+    }
+    if IsDefined(this.fade) {
+      if instant {
+        this.fade.Clear();
+      } else {
+        this.fade.In(AutodocRepairSession.FadeInSeconds());
+      }
     }
   }
 

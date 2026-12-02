@@ -231,6 +231,9 @@ public func AutodocSelfTestSwap(t: ref<AutodocTest>) -> Void {
   t.Eq("swap.yaw.wrap", AutodocSwap.YawDiff(179.0, -179.0), 2.0);
   t.Eq("swap.yaw.aligned", AutodocSwap.IsAligned(90.0, 92.0), true);
   t.Eq("swap.yaw.turned", AutodocSwap.IsAligned(90.0, 96.0), false);
+  t.Eq("swap.fallen.below", AutodocSwap.HasFallen(5.0, 10.0), true);
+  t.Eq("swap.fallen.lifted", AutodocSwap.HasFallen(10.5, 10.0), false);
+  t.Eq("swap.fallen.smallDip", AutodocSwap.HasFallen(9.0, 10.0), false);
   t.Eq("swap.placed.far", AutodocSwap.IsPlaced(new Vector4(103.0, 200.0, 10.0, 1.0), bay), false);
 }
 

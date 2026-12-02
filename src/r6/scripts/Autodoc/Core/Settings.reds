@@ -49,4 +49,10 @@ public class AutodocSettings {
   @runtimeProperty("ModSettings.displayName", "Debug logging")
   @runtimeProperty("ModSettings.description", "Write detailed Autodoc logs. Leave off unless reporting a bug.")
   public let debugLogging: Bool = false;
+
+  @runtimeProperty("ModSettings.mod", "Autodoc")
+  @runtimeProperty("ModSettings.category", "Debug")
+  @runtimeProperty("ModSettings.displayName", "Free repairs (testing)")
+  @runtimeProperty("ModSettings.description", "Repairs cost nothing. For testing only.")
+  public let freeRepairs: Bool = false;
 }
