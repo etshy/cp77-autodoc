@@ -239,6 +239,19 @@ public class AutodocSystem extends ScriptableSystem {
     }
   }
 
+  public func IsBayMappin(mappin: wref<IMappin>) -> Bool {
+    if !IsDefined(mappin) {
+      return false;
+    }
+    let id = mappin.GetNewMappinID();
+    for bayId in this.mappinIds {
+      if Equals(bayId.value, id.value) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private func HideMappins() -> Void {
     if ArraySize(this.mappinIds) > 0 {
       AutodocMappins.Unregister(this.GetGameInstance(), this.mappinIds);

@@ -36,3 +36,14 @@ public abstract class AutodocMappins {
     }
   }
 }
+
+// The pin borrows the tech vendor's icon, so the world map would describe it as a "Techie" shop.
+@wrapMethod(WorldMapTooltipController)
+public func SetData(const data: script_ref<WorldMapTooltipData>, menu: ref<WorldMapMenuGameController>) -> Void {
+  wrappedMethod(data, menu);
+  let system = AutodocSystem.Get(GetGameInstance());
+  if IsDefined(system) && system.IsBayMappin(Deref(data).mappin) {
+    inkTextRef.SetText(this.m_titleText, AutodocText.Get("Autodoc-Pin-Title"));
+    inkTextRef.SetText(this.m_descText, AutodocText.Get("Autodoc-Pin-Desc"));
+  }
+}
