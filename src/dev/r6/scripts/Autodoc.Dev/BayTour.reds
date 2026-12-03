@@ -42,13 +42,14 @@ class AutodocDevBayTour extends DelayCallback {
     if this.ticks > 17 {
       let refusal = AutodocEligibility.SummonRefusal(this.gi, player, null);
       let tier = PlayerPuppet.GetSceneTier(player);
+      let at = player.GetWorldPosition(); // a local: .Z straight on the call read garbage in game
       let ok = Equals(refusal, "") && tier <= AutodocEligibility.MaxSceneTier();
       if !ok {
         this.refused += 1;
       }
       AutodocLog.Info("tour: " + AutodocText.Get(bay.nameKey) + (ok ? " ok" : " REFUSED " + refusal)
         + ", scene tier " + IntToString(tier)
-        + ", height off " + FloatToStringPrec(player.GetWorldPosition().Z - bay.position.Z, 1));
+        + ", height off " + FloatToStringPrec(at.Z - bay.position.Z, 1));
       this.index += 1;
       this.ticks = 0;
     }
