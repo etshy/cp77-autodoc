@@ -151,7 +151,12 @@ public static exec func AutodocTyreMeshFix(gi: GameInstance) -> Void {
       if Equals(c.GetName(), w.Intact()) { c.Toggle(true); }
     }
   }
-  AutodocTyres.FixAll(vehicle);
+  let wheels = vehicle as WheeledObject;
+  let t = 0u;
+  while IsDefined(wheels) && t < 4u {
+    wheels.ToggleBrokenTire(t, false);
+    t += 1u;
+  }
   AutodocLog.Info("tyres-probe: mesh fix applied");
   AutodocDevTyreDump(vehicle);
 }

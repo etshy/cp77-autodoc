@@ -13,12 +13,12 @@ public let autodocTraceStart: Float;
 
 @addMethod(VehicleComponent)
 public func AutodocTracing() -> Bool {
-  return AutodocTyres.Now(this.GetVehicle().GetGame()) < this.autodocTraceUntil;
+  return EngineTime.ToFloat(GameInstance.GetSimTime(this.GetVehicle().GetGame())) < this.autodocTraceUntil;
 }
 
 @addMethod(VehicleComponent)
 public func AutodocTraceLog(what: String) -> Void {
-  let t = AutodocTyres.Now(this.GetVehicle().GetGame()) - this.autodocTraceStart;
+  let t = EngineTime.ToFloat(GameInstance.GetSimTime(this.GetVehicle().GetGame())) - this.autodocTraceStart;
   AutodocLog.Info("trace +" + FloatToStringPrec(t, 2) + "s " + what);
 }
 
@@ -135,7 +135,7 @@ class AutodocDevTracePoll extends DelayCallback {
 
 func AutodocDevStartTrace(gi: GameInstance, vehicle: wref<VehicleObject>, seconds: Float) -> Void {
   let c = vehicle.GetVehicleComponent();
-  c.autodocTraceStart = AutodocTyres.Now(gi);
+  c.autodocTraceStart = EngineTime.ToFloat(GameInstance.GetSimTime(gi));
   c.autodocTraceUntil = c.autodocTraceStart + seconds;
   c.AutodocTraceLog("START " + AutodocDevSnapshot(vehicle));
   let poll = new AutodocDevTracePoll();

@@ -46,12 +46,8 @@ public func AutodocRepairInPlace() -> Void {
 
   let wheels = vehicle as WheeledObject;
   if IsDefined(wheels) {
-    if wheels.GetFlatTireIndex() != -1 {
-      let system = AutodocSystem.Get(vehicle.GetGame());
-      if IsDefined(system) {
-        system.MarkTyresRepaired(vehicle.GetRecordID());
-      }
-    }
+    // Only for the moment: the game restores a flat later, so a flat means a swap
+    // (AutodocDamage.needsSwap). This covers a fresh copy punctured on its way in.
     let t = 0u;
     while t < 4u {
       wheels.ToggleBrokenTire(t, false);

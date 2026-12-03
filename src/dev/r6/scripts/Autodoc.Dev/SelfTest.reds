@@ -122,24 +122,6 @@ public func AutodocSelfTestPartMemory(t: ref<AutodocTest>, system: ref<AutodocSy
   t.Eq("partMemory.forgotten", system.KnowsPart(key), false);
 }
 
-// Task 4: tyre-repair memory (re-applied on load until a real puncture).
-public func AutodocSelfTestTyreMemory(t: ref<AutodocTest>, system: ref<AutodocSystem>) -> Void {
-  let car = t"Autodoc.Test.car";
-  system.ClearTyresRepaired(car);
-  t.Eq("tyreMemory.unmarked", system.AreTyresRepaired(car), false);
-  system.MarkTyresRepaired(car);
-  system.MarkTyresRepaired(car);
-  t.Eq("tyreMemory.marked", system.AreTyresRepaired(car), true);
-  t.Eq("tyreMemory.otherCar", system.AreTyresRepaired(t"Autodoc.Test.other"), false);
-  system.ClearTyresRepaired(car);
-  t.Eq("tyreMemory.cleared", system.AreTyresRepaired(car), false);
-  // A real puncture comes with a hit; a break event with no recent hit is the game
-  // restoring the old flat (seen when walking away, 2026-12-02).
-  t.Eq("tyreMemory.puncture.rightAfterHit", AutodocTyres.IsRealPuncture(10.0, 10.5), true);
-  t.Eq("tyreMemory.puncture.noRecentHit", AutodocTyres.IsRealPuncture(10.0, 12.0), false);
-  t.Eq("tyreMemory.puncture.neverHit", AutodocTyres.IsRealPuncture(0.0, 300.0), false);
-}
-
 // Task 5: pricing.
 public func AutodocSelfTestPricing(t: ref<AutodocTest>) -> Void {
   t.Eq("price.quote.half", AutodocPricing.Quote(20000, 0.5, 0.75, false, 0.25), 7500);
