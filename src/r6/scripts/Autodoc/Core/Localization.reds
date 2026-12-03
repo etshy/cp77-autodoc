@@ -28,7 +28,6 @@ public class AutodocEnglish extends ModLocalizationPackage {
     this.Text("Autodoc-Bay-northside3", "Northside 3");
     this.Text("Autodoc-Bay-littlechina1", "Little China 1");
     this.Text("Autodoc-Bay-littlechina2", "Little China 2");
-    this.Text("Autodoc-Bay-japantown1", "Japantown 1");
     this.Text("Autodoc-Bay-japantown2", "Japantown 2");
     this.Text("Autodoc-Bay-downtown1", "Downtown 1");
     this.Text("Autodoc-Bay-downtown2", "Downtown 2");

@@ -15,7 +15,6 @@ Autodoc.Bays.list:
     - Autodoc.Bays.northside3
     - Autodoc.Bays.littlechina1
     - Autodoc.Bays.littlechina2
-    - Autodoc.Bays.japantown1
     - Autodoc.Bays.japantown2
     - Autodoc.Bays.downtown1
     - Autodoc.Bays.downtown2
@@ -117,16 +116,6 @@ Autodoc.Bays.littlechina2.yaw:
 Autodoc.Bays.littlechina2.nameKey:
   $type: String
   $value: Autodoc-Bay-littlechina2
-
-Autodoc.Bays.japantown1.position:
-  $type: Vector3
-  $value: { x: -473.67, y: 1379.00, z: 37.72 }
-Autodoc.Bays.japantown1.yaw:
-  $type: Float
-  $value: -167.4
-Autodoc.Bays.japantown1.nameKey:
-  $type: String
-  $value: Autodoc-Bay-japantown1
 
 Autodoc.Bays.japantown2.position:
   $type: Vector3
