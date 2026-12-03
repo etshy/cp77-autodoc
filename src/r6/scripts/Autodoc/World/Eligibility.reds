@@ -9,8 +9,7 @@ public enum EAutodocBlock {
   Passengers = 4,
   Combat = 5,
   Wanted = 6,
-  Quest = 7,
-  SummonRestricted = 8
+  Quest = 7
 }
 
 public abstract class AutodocEligibility {
@@ -52,8 +51,7 @@ public abstract class AutodocEligibility {
       case EAutodocBlock.Passengers: return "Passengers";
       case EAutodocBlock.Combat: return "Combat";
       case EAutodocBlock.Wanted: return "Wanted";
-      case EAutodocBlock.Quest: return "Quest";
-      default: return "SummonRestricted";
+      default: return "Quest";
     }
   }
 
@@ -63,23 +61,27 @@ public abstract class AutodocEligibility {
     return GameInstance.GetVehicleSystem(gi).IsVehiclePlayerUnlocked(vehicle.GetRecordID()) || vehicle.IsPlayerVehicle();
   }
 
-  // Whether the game would refuse to call this car right now. Not vanilla
+  // Why the game would refuse to call this car right now; "" when it wouldn't. Not vanilla
   // IsSummoningVehiclesRestricted(): that one is always true while V is in a car.
-  public static func IsSummonUnavailable(gi: GameInstance, player: ref<PlayerPuppet>, vehicle: wref<VehicleObject>) -> Bool {
+  public static func SummonRefusal(gi: GameInstance, player: ref<PlayerPuppet>, vehicle: wref<VehicleObject>) -> String {
     if GameInstance.GetQuestsSystem(gi).GetFact(n"unlock_car_hud_dpad") == 0 {
-      return true;
+      return "calling cars isn't unlocked yet";
     }
     let summonData = GameInstance.GetBlackboardSystem(gi).Get(GetAllBlackboardDefs().VehicleSummonData);
-    let garageState = IntEnum<vehicleGarageState>(summonData.GetUint(GetAllBlackboardDefs().VehicleSummonData.GarageState));
-    if !Equals(garageState, vehicleGarageState.SummonAvailable) {
-      return true;
+    let garageState = summonData.GetUint(GetAllBlackboardDefs().VehicleSummonData.GarageState);
+    if !Equals(IntEnum<vehicleGarageState>(garageState), vehicleGarageState.SummonAvailable) {
+      return "garage state " + ToString(garageState);
     }
-    let restrictions = GameInstance.GetVehicleSystem(gi).GetVehicleRestrictions();
-    if ArraySize(restrictions) > 0 && StatusEffectSystem.ObjectHasStatusEffectWithTags(player, restrictions) {
-      return true;
+    for tag in GameInstance.GetVehicleSystem(gi).GetVehicleRestrictions() {
+      if StatusEffectSystem.ObjectHasStatusEffectWithTag(player, tag) {
+        return "area or quest restriction " + NameToString(tag);
+      }
     }
     let type = IsDefined(vehicle as BikeObject) ? gamedataVehicleType.Bike : gamedataVehicleType.Car;
-    return GameInstance.GetVehicleSystem(gi).IsPlayerVehicleOnCooldown(type, vehicle.GetRecordID());
+    if GameInstance.GetVehicleSystem(gi).IsPlayerVehicleOnCooldown(type, vehicle.GetRecordID()) {
+      return "car on cooldown";
+    }
+    return "";
   }
 
   // Who rides along with V. Johnny doesn't count: the game seats him next to V at
@@ -130,16 +132,7 @@ public abstract class AutodocEligibility {
     let heat = Cast<Int32>(player.GetPreventionSystem().GetHeatStageAsInt());
     let inQuest = vehicle.IsInQuestOrScenePhysicsState() || PlayerPuppet.GetSceneTier(player) > AutodocEligibility.MaxSceneTier();
     let moving = AbsF(vehicle.GetCurrentSpeed()) > maxSpeed;
-    let block = AutodocEligibility.FromFacts(vehicle.IsPlayerDriver(), AutodocEligibility.IsOwned(gi, vehicle),
+    return AutodocEligibility.FromFacts(vehicle.IsPlayerDriver(), AutodocEligibility.IsOwned(gi, vehicle),
       moving, passengers, player.IsInCombat(), heat, inQuest);
-    if !Equals(block, EAutodocBlock.None) {
-      return block;
-    }
-    // Only a swap calls the car, so blocked summoning doesn't stop an in-place repair.
-    if AutodocEligibility.IsSummonUnavailable(gi, player, vehicle)
-       && AutodocDamageScanner.Scan(gi, vehicle).needsSwap {
-      return EAutodocBlock.SummonRestricted;
-    }
-    return EAutodocBlock.None;
   }
 }

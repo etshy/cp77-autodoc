@@ -50,11 +50,11 @@ public class AutodocRepairSession extends AutodocSwapListener {
     }
     let damage = AutodocDamageScanner.Scan(gi, vehicle);
     let money = GameInstance.GetTransactionSystem(gi).GetItemQuantity(player, MarketSystem.Money());
-    let restricted = damage.needsSwap && AutodocEligibility.IsSummonUnavailable(gi, player, vehicle);
+    let refusal = damage.needsSwap ? AutodocEligibility.SummonRefusal(gi, player, vehicle) : "";
     let due = AutodocSystem.Get(gi).GetSettings().freeRepairs ? 0 : price;
-    switch AutodocRepairSession.Plan(damage.needsSwap, restricted, money, due) {
+    switch AutodocRepairSession.Plan(damage.needsSwap, NotEquals(refusal, ""), money, due) {
       case EAutodocPlan.Blocked:
-        AutodocLog.Info("repair refused: the car needs a swap and the game won't call it right now");
+        AutodocLog.Info("repair refused: the car needs a swap and the game won't call it: " + refusal);
         AutodocNotify.Show(gi, AutodocText.Get("Autodoc-Msg-Blocked"));
         return false;
       case EAutodocPlan.NoMoney:

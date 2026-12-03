@@ -90,8 +90,9 @@ public class AutodocSwap {
       AutodocLog.Info("swap refused: could not put the car back in V's garage");
       return null;
     }
-    if AutodocEligibility.IsSummonUnavailable(gi, player, vehicle) {
-      AutodocLog.Info("swap refused: the game won't call this car right now");
+    let refusal = AutodocEligibility.SummonRefusal(gi, player, vehicle);
+    if NotEquals(refusal, "") {
+      AutodocLog.Info("swap refused: the game won't call this car: " + refusal);
       return null;
     }
     let swap = new AutodocSwap();
