@@ -82,3 +82,7 @@ Autodoc.Values.v_sport2_villefort_alvarado_player:
   $type: Int32
   $value: 30000
 ```
+
+## License
+
+[MIT](LICENSE)
