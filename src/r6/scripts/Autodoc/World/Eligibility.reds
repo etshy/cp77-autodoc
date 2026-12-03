@@ -23,6 +23,12 @@ public abstract class AutodocEligibility {
     return 2.0; // m/s
   }
 
+  // Tier 2 (staged gameplay) still leaves V in control, and some places seem to set it
+  // just for being there. From tier 3 on, a scene is in charge.
+  public static func MaxSceneTier() -> Int32 {
+    return 2;
+  }
+
   // Pure decision: first failing check wins.
   public static func FromFacts(isDriver: Bool, owned: Bool, moving: Bool, passengers: Int32, combat: Bool,
                                heat: Int32, inQuest: Bool) -> EAutodocBlock {
@@ -95,6 +101,12 @@ public abstract class AutodocEligibility {
     return count;
   }
 
+  // What the quest check sees, for the log.
+  public static func DescribeScene(gi: GameInstance, vehicle: wref<VehicleObject>) -> String {
+    return "scene tier " + IntToString(PlayerPuppet.GetSceneTier(GetPlayer(gi)))
+      + ", car held by a scene " + (vehicle.IsInQuestOrScenePhysicsState() ? "yes" : "no");
+  }
+
   // Everything seated in the car except V, for the log.
   public static func DescribeSeats(gi: GameInstance, vehicle: wref<VehicleObject>) -> String {
     let mounted: array<wref<GameObject>>;
@@ -116,7 +128,7 @@ public abstract class AutodocEligibility {
     }
     let passengers = AutodocEligibility.CountPassengers(gi, vehicle);
     let heat = Cast<Int32>(player.GetPreventionSystem().GetHeatStageAsInt());
-    let inQuest = vehicle.IsInQuestOrScenePhysicsState() || PlayerPuppet.GetSceneTier(player) > 1;
+    let inQuest = vehicle.IsInQuestOrScenePhysicsState() || PlayerPuppet.GetSceneTier(player) > AutodocEligibility.MaxSceneTier();
     let moving = AbsF(vehicle.GetCurrentSpeed()) > maxSpeed;
     let block = AutodocEligibility.FromFacts(vehicle.IsPlayerDriver(), AutodocEligibility.IsOwned(gi, vehicle),
       moving, passengers, player.IsInCombat(), heat, inQuest);
