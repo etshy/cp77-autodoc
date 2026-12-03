@@ -8,9 +8,55 @@ Autodoc.Bays.list:
   $type: array:TweakDBID
   $value:
     - Autodoc.Bays.kabuki_hidden1
+    - Autodoc.Bays.kabuki2
     - Autodoc.Bays.northside_hiddencanal
     - Autodoc.Bays.northside1
     - Autodoc.Bays.northside2
+    - Autodoc.Bays.northside3
+    - Autodoc.Bays.littlechina1
+    - Autodoc.Bays.littlechina2
+    - Autodoc.Bays.japantown1
+    - Autodoc.Bays.japantown2
+    - Autodoc.Bays.downtown1
+    - Autodoc.Bays.downtown2
+    - Autodoc.Bays.downtown3
+    - Autodoc.Bays.glen1
+    - Autodoc.Bays.glen2
+    - Autodoc.Bays.glen3
+    - Autodoc.Bays.vistadelrey1
+    - Autodoc.Bays.vistadelrey2
+    - Autodoc.Bays.wellsprings1
+    - Autodoc.Bays.coastview1
+    - Autodoc.Bays.arroyo1
+    - Autodoc.Bays.arroyo2
+    - Autodoc.Bays.arroyo3
+    - Autodoc.Bays.arroyo4
+    - Autodoc.Bays.ranchocoronado1
+    - Autodoc.Bays.ranchocoronado2
+    - Autodoc.Bays.ranchocoronado3
+    - Autodoc.Bays.badlands1
+    - Autodoc.Bays.badlands2
+    - Autodoc.Bays.badlands3
+
+Autodoc.Bays.kabuki_hidden1.position:
+  $type: Vector3
+  $value: { x: -959.81, y: 1929.07, z: 41.50 }
+Autodoc.Bays.kabuki_hidden1.yaw:
+  $type: Float
+  $value: -3.5
+Autodoc.Bays.kabuki_hidden1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-kabuki_hidden1
+
+Autodoc.Bays.kabuki2.position:
+  $type: Vector3
+  $value: { x: -1117.64, y: 1203.43, z: 17.42 }
+Autodoc.Bays.kabuki2.yaw:
+  $type: Float
+  $value: -139.1
+Autodoc.Bays.kabuki2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-kabuki2
 
 Autodoc.Bays.northside_hiddencanal.position:
   $type: Vector3
@@ -24,7 +70,7 @@ Autodoc.Bays.northside_hiddencanal.nameKey:
 
 Autodoc.Bays.northside1.position:
   $type: Vector3
-  $value: { x: -1890.95, y: 2680.1, z: 7.41 }
+  $value: { x: -1890.95, y: 2680.10, z: 7.41 }
 Autodoc.Bays.northside1.yaw:
   $type: Float
   $value: 145.0
@@ -34,7 +80,7 @@ Autodoc.Bays.northside1.nameKey:
 
 Autodoc.Bays.northside2.position:
   $type: Vector3
-  $value: { x: -780.4, y: 2387.56, z: 54.15 }
+  $value: { x: -780.40, y: 2387.56, z: 54.15 }
 Autodoc.Bays.northside2.yaw:
   $type: Float
   $value: -78.2
@@ -42,12 +88,252 @@ Autodoc.Bays.northside2.nameKey:
   $type: String
   $value: Autodoc-Bay-northside2
 
-Autodoc.Bays.kabuki_hidden1.position:
+Autodoc.Bays.northside3.position:
   $type: Vector3
-  $value: { x: -959.81, y: 1929.07, z: 41.5 }
-Autodoc.Bays.kabuki_hidden1.yaw:
+  $value: { x: -1471.70, y: 2121.76, z: 13.75 }
+Autodoc.Bays.northside3.yaw:
   $type: Float
-  $value: -3.5
-Autodoc.Bays.kabuki_hidden1.nameKey:
+  $value: -149.5
+Autodoc.Bays.northside3.nameKey:
   $type: String
-  $value: Autodoc-Bay-kabuki_hidden1
+  $value: Autodoc-Bay-northside3
+
+Autodoc.Bays.littlechina1.position:
+  $type: Vector3
+  $value: { x: -1821.49, y: 1512.13, z: 10.59 }
+Autodoc.Bays.littlechina1.yaw:
+  $type: Float
+  $value: -95.0
+Autodoc.Bays.littlechina1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-littlechina1
+
+Autodoc.Bays.littlechina2.position:
+  $type: Vector3
+  $value: { x: -1494.15, y: 993.36, z: 23.68 }
+Autodoc.Bays.littlechina2.yaw:
+  $type: Float
+  $value: 174.8
+Autodoc.Bays.littlechina2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-littlechina2
+
+Autodoc.Bays.japantown1.position:
+  $type: Vector3
+  $value: { x: -473.67, y: 1379.00, z: 37.72 }
+Autodoc.Bays.japantown1.yaw:
+  $type: Float
+  $value: -167.4
+Autodoc.Bays.japantown1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-japantown1
+
+Autodoc.Bays.japantown2.position:
+  $type: Vector3
+  $value: { x: -571.47, y: 691.19, z: 34.84 }
+Autodoc.Bays.japantown2.yaw:
+  $type: Float
+  $value: -126.6
+Autodoc.Bays.japantown2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-japantown2
+
+Autodoc.Bays.downtown1.position:
+  $type: Vector3
+  $value: { x: -2122.96, y: 542.39, z: 10.51 }
+Autodoc.Bays.downtown1.yaw:
+  $type: Float
+  $value: 179.8
+Autodoc.Bays.downtown1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-downtown1
+
+Autodoc.Bays.downtown2.position:
+  $type: Vector3
+  $value: { x: -2383.72, y: 330.54, z: 11.70 }
+Autodoc.Bays.downtown2.yaw:
+  $type: Float
+  $value: 90.0
+Autodoc.Bays.downtown2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-downtown2
+
+Autodoc.Bays.downtown3.position:
+  $type: Vector3
+  $value: { x: -2213.15, y: 291.04, z: 8.05 }
+Autodoc.Bays.downtown3.yaw:
+  $type: Float
+  $value: 91.2
+Autodoc.Bays.downtown3.nameKey:
+  $type: String
+  $value: Autodoc-Bay-downtown3
+
+Autodoc.Bays.glen1.position:
+  $type: Vector3
+  $value: { x: -1817.64, y: -171.62, z: 8.14 }
+Autodoc.Bays.glen1.yaw:
+  $type: Float
+  $value: -67.2
+Autodoc.Bays.glen1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-glen1
+
+Autodoc.Bays.glen2.position:
+  $type: Vector3
+  $value: { x: -1985.71, y: -1273.10, z: 14.85 }
+Autodoc.Bays.glen2.yaw:
+  $type: Float
+  $value: 89.4
+Autodoc.Bays.glen2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-glen2
+
+Autodoc.Bays.glen3.position:
+  $type: Vector3
+  $value: { x: -1846.08, y: -739.50, z: 8.11 }
+Autodoc.Bays.glen3.yaw:
+  $type: Float
+  $value: -89.7
+Autodoc.Bays.glen3.nameKey:
+  $type: String
+  $value: Autodoc-Bay-glen3
+
+Autodoc.Bays.vistadelrey1.position:
+  $type: Vector3
+  $value: { x: -1005.32, y: -816.39, z: 8.76 }
+Autodoc.Bays.vistadelrey1.yaw:
+  $type: Float
+  $value: -124.3
+Autodoc.Bays.vistadelrey1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-vistadelrey1
+
+Autodoc.Bays.vistadelrey2.position:
+  $type: Vector3
+  $value: { x: -969.18, y: -82.69, z: 7.94 }
+Autodoc.Bays.vistadelrey2.yaw:
+  $type: Float
+  $value: 145.4
+Autodoc.Bays.vistadelrey2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-vistadelrey2
+
+Autodoc.Bays.wellsprings1.position:
+  $type: Vector3
+  $value: { x: -2460.56, y: -935.86, z: 8.55 }
+Autodoc.Bays.wellsprings1.yaw:
+  $type: Float
+  $value: -1.8
+Autodoc.Bays.wellsprings1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-wellsprings1
+
+Autodoc.Bays.coastview1.position:
+  $type: Vector3
+  $value: { x: -1569.41, y: -1879.57, z: 73.97 }
+Autodoc.Bays.coastview1.yaw:
+  $type: Float
+  $value: -112.9
+Autodoc.Bays.coastview1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-coastview1
+
+Autodoc.Bays.arroyo1.position:
+  $type: Vector3
+  $value: { x: -1025.87, y: -1709.23, z: 11.45 }
+Autodoc.Bays.arroyo1.yaw:
+  $type: Float
+  $value: 145.8
+Autodoc.Bays.arroyo1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-arroyo1
+
+Autodoc.Bays.arroyo2.position:
+  $type: Vector3
+  $value: { x: -896.75, y: -1126.45, z: 12.22 }
+Autodoc.Bays.arroyo2.yaw:
+  $type: Float
+  $value: 145.2
+Autodoc.Bays.arroyo2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-arroyo2
+
+Autodoc.Bays.arroyo3.position:
+  $type: Vector3
+  $value: { x: -479.42, y: -1170.89, z: 7.72 }
+Autodoc.Bays.arroyo3.yaw:
+  $type: Float
+  $value: -34.9
+Autodoc.Bays.arroyo3.nameKey:
+  $type: String
+  $value: Autodoc-Bay-arroyo3
+
+Autodoc.Bays.arroyo4.position:
+  $type: Vector3
+  $value: { x: -127.42, y: -916.65, z: 8.07 }
+Autodoc.Bays.arroyo4.yaw:
+  $type: Float
+  $value: -127.1
+Autodoc.Bays.arroyo4.nameKey:
+  $type: String
+  $value: Autodoc-Bay-arroyo4
+
+Autodoc.Bays.ranchocoronado1.position:
+  $type: Vector3
+  $value: { x: 260.18, y: -1453.41, z: 9.88 }
+Autodoc.Bays.ranchocoronado1.yaw:
+  $type: Float
+  $value: -31.5
+Autodoc.Bays.ranchocoronado1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-ranchocoronado1
+
+Autodoc.Bays.ranchocoronado2.position:
+  $type: Vector3
+  $value: { x: 639.03, y: -2167.06, z: 39.14 }
+Autodoc.Bays.ranchocoronado2.yaw:
+  $type: Float
+  $value: -72.3
+Autodoc.Bays.ranchocoronado2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-ranchocoronado2
+
+Autodoc.Bays.ranchocoronado3.position:
+  $type: Vector3
+  $value: { x: -370.65, y: -1846.27, z: 7.63 }
+Autodoc.Bays.ranchocoronado3.yaw:
+  $type: Float
+  $value: 174.8
+Autodoc.Bays.ranchocoronado3.nameKey:
+  $type: String
+  $value: Autodoc-Bay-ranchocoronado3
+
+Autodoc.Bays.badlands1.position:
+  $type: Vector3
+  $value: { x: -3171.99, y: -4508.62, z: 68.20 }
+Autodoc.Bays.badlands1.yaw:
+  $type: Float
+  $value: 142.3
+Autodoc.Bays.badlands1.nameKey:
+  $type: String
+  $value: Autodoc-Bay-badlands1
+
+Autodoc.Bays.badlands2.position:
+  $type: Vector3
+  $value: { x: -133.31, y: -4415.28, z: 59.22 }
+Autodoc.Bays.badlands2.yaw:
+  $type: Float
+  $value: 94.3
+Autodoc.Bays.badlands2.nameKey:
+  $type: String
+  $value: Autodoc-Bay-badlands2
+
+Autodoc.Bays.badlands3.position:
+  $type: Vector3
+  $value: { x: 2573.37, y: -7.54, z: 81.30 }
+Autodoc.Bays.badlands3.yaw:
+  $type: Float
+  $value: 42.6
+Autodoc.Bays.badlands3.nameKey:
+  $type: String
+  $value: Autodoc-Bay-badlands3
