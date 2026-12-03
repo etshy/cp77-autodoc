@@ -81,9 +81,8 @@ public class AutodocSystem extends ScriptableSystem {
       AutodocLog.Info("status: V in " + TDBID.ToStringDEBUG(vehicle.GetRecordID()) + (vehicle.IsPlayerDriver() ? " (driver)" : "")
         + ", owned " + (AutodocEligibility.IsOwned(gi, vehicle) ? "yes" : "no"));
       AutodocLog.Info("status: now " + AutodocEligibility.BlockName(AutodocEligibility.Evaluate(gi, player, vehicle, AutodocEligibility.MaxStoppedSpeed()))
-        + ", seats taken " + IntToString(VehicleComponent.GetNumberOfOccupiedSlots(gi, vehicle))
-        + ", passengers " + IntToString(AutodocEligibility.CountPassengers(gi, vehicle))
         + ", bay here " + IntToString(AutodocBays.FindAt(this.bays, vehicle.GetWorldPosition())));
+      AutodocLog.Info("status: with V:" + AutodocEligibility.DescribeSeats(gi, vehicle));
     } else {
       AutodocLog.Info("status: V on foot");
     }

@@ -92,7 +92,8 @@ public class AutodocBayWatcher {
     let maxSpeed = this.ready ? AutodocEligibility.MaxSettledSpeed() : AutodocEligibility.MaxStoppedSpeed();
     let block = index >= 0 ? AutodocEligibility.Evaluate(this.gi, player, this.vehicle, maxSpeed) : EAutodocBlock.NotDriver;
     if index >= 0 && (index != this.lastIndex || !Equals(block, this.lastBlock)) {
-      AutodocLog.Debug("in bay " + IntToString(index) + ": " + AutodocEligibility.BlockName(block));
+      AutodocLog.Debug("in bay " + IntToString(index) + ": " + AutodocEligibility.BlockName(block)
+        + ", with V:" + AutodocEligibility.DescribeSeats(this.gi, this.vehicle));
     }
     this.lastIndex = index;
     this.lastBlock = block;

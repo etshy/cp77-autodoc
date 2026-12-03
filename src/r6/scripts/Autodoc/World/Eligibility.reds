@@ -76,18 +76,37 @@ public abstract class AutodocEligibility {
     return GameInstance.GetVehicleSystem(gi).IsPlayerVehicleOnCooldown(type, vehicle.GetRecordID());
   }
 
-  // People in the car other than V. Not GetNumberOfOccupiedSlots(): it counted a
-  // seat as taken with V alone in the car (seen in game), e.g. a body in the trunk.
+  // Who rides along with V. Johnny doesn't count: the game seats him next to V at
+  // random, and he isn't really there. Neither does anything that isn't a person.
+  public static func IsPassenger(mounted: wref<GameObject>) -> Bool {
+    let puppet = mounted as ScriptedPuppet;
+    return IsDefined(puppet) && !puppet.IsPlayer() && puppet.GetRecordID() != t"Character.Silverhand";
+  }
+
   public static func CountPassengers(gi: GameInstance, vehicle: wref<VehicleObject>) -> Int32 {
-    let passengers: array<wref<GameObject>>;
-    VehicleComponent.GetAllPassengers(gi, vehicle.GetEntityID(), false, passengers);
+    let mounted: array<wref<GameObject>>;
+    VehicleComponent.GetAllPassengers(gi, vehicle.GetEntityID(), false, mounted);
     let count = 0;
-    for passenger in passengers {
-      if IsDefined(passenger) && !passenger.IsPlayer() {
+    for m in mounted {
+      if AutodocEligibility.IsPassenger(m) {
         count += 1;
       }
     }
     return count;
+  }
+
+  // Everything seated in the car except V, for the log.
+  public static func DescribeSeats(gi: GameInstance, vehicle: wref<VehicleObject>) -> String {
+    let mounted: array<wref<GameObject>>;
+    VehicleComponent.GetAllPassengers(gi, vehicle.GetEntityID(), false, mounted);
+    let text = "";
+    for m in mounted {
+      if IsDefined(m) && !m.IsPlayer() {
+        let puppet = m as ScriptedPuppet;
+        text += " " + (IsDefined(puppet) ? TDBID.ToStringDEBUG(puppet.GetRecordID()) : NameToString(m.GetClassName()));
+      }
+    }
+    return Equals(text, "") ? " nobody" : text;
   }
 
   // Gathers the facts from the game and decides.
