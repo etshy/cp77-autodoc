@@ -85,6 +85,9 @@ public class AutodocBayWatcher {
       return;
     }
     let index = AutodocBays.FindAt(system.GetBays(), this.vehicle.GetWorldPosition());
+    if !this.ready {
+      system.OnDrivingElsewhere(index);
+    }
     // Once the offer is up, a car still rocking on its suspension counts as stopped.
     let maxSpeed = this.ready ? AutodocEligibility.MaxSettledSpeed() : AutodocEligibility.MaxStoppedSpeed();
     let block = index >= 0 ? AutodocEligibility.Evaluate(this.gi, player, this.vehicle, maxSpeed) : EAutodocBlock.NotDriver;

@@ -40,7 +40,7 @@ public class AutodocTest {
   }
 }
 
-// Task 3: nearest-bay lookup, built in code (no TweakDB).
+// Nearest-bay lookup, built in code (no TweakDB).
 public func AutodocSelfTestBays(t: ref<AutodocTest>) -> Void {
   let a = new AutodocBay(t"Autodoc.Test.a", "", new Vector4(0.0, 0.0, 0.0, 1.0), 0.0, 4.0);
   let b = new AutodocBay(t"Autodoc.Test.b", "", new Vector4(4.0, 0.0, 0.0, 1.0), 0.0, 4.0);
@@ -49,7 +49,8 @@ public func AutodocSelfTestBays(t: ref<AutodocTest>) -> Void {
   t.Eq("bays.find.centre", AutodocBays.FindAt(one, new Vector4(0.0, 0.0, 0.0, 1.0)), 0);
   t.Eq("bays.find.inside", AutodocBays.FindAt(one, new Vector4(3.0, 0.0, 0.0, 1.0)), 0);
   t.Eq("bays.find.outside", AutodocBays.FindAt(one, new Vector4(5.0, 0.0, 0.0, 1.0)), -1);
-  t.Eq("bays.find.heightIgnored", AutodocBays.FindAt(one, new Vector4(0.0, 0.0, 3.0, 1.0)), 0);
+  t.Eq("bays.find.sameLevel", AutodocBays.FindAt(one, new Vector4(0.0, 0.0, 3.0, 1.0)), 0);
+  t.Eq("bays.find.otherLevel", AutodocBays.FindAt(one, new Vector4(0.0, 0.0, 10.0, 1.0)), -1);
   let two: array<AutodocBay>;
   ArrayPush(two, a);
   ArrayPush(two, b);
@@ -59,30 +60,39 @@ public func AutodocSelfTestBays(t: ref<AutodocTest>) -> Void {
   t.Eq("bays.find.empty", AutodocBays.FindAt(none, new Vector4(0.0, 0.0, 0.0, 1.0)), -1);
 }
 
-// Task 4: damage classification (hand-built, no vehicle).
+func AutodocDevDamage(health: Float, detachedParts: Int32, flatTyres: Int32, brokenGlass: Int32) -> ref<AutodocDamage> {
+  let d = new AutodocDamage();
+  d.health = health;
+  d.detachedParts = detachedParts;
+  d.flatTyres = flatTyres;
+  d.brokenGlass = brokenGlass;
+  return d;
+}
+
+// Damage classification (hand-built, no vehicle).
 public func AutodocSelfTestDamage(t: ref<AutodocTest>) -> Void {
-  let clean = AutodocDamage.Make(1.0, 0, 0, 0);
+  let clean = AutodocDevDamage(1.0, 0, 0, 0);
   AutodocDamageScanner.Classify(clean);
   t.Eq("damage.clean.undamaged", clean.IsUndamaged(), true);
   t.Eq("damage.clean.needsSwap", clean.needsSwap, false);
 
-  let missingPart = AutodocDamage.Make(1.0, 1, 0, 0);
+  let missingPart = AutodocDevDamage(1.0, 1, 0, 0);
   AutodocDamageScanner.Classify(missingPart);
   t.Eq("damage.missingPart.undamaged", missingPart.IsUndamaged(), false);
   t.Eq("damage.missingPart.needsSwap", missingPart.needsSwap, true);
 
-  let dentsAndFlat = AutodocDamage.Make(0.6, 0, 1, 0);
+  let dentsAndFlat = AutodocDevDamage(0.6, 0, 1, 0);
   AutodocDamageScanner.Classify(dentsAndFlat);
   t.Eq("damage.dentsAndFlat.undamaged", dentsAndFlat.IsUndamaged(), false);
   // A flat tyre comes back after save/load when fixed in place (verified 2026-12-01): swap.
   t.Eq("damage.dentsAndFlat.needsSwap", dentsAndFlat.needsSwap, true);
 
-  let dentsOnly = AutodocDamage.Make(0.6, 0, 0, 0);
+  let dentsOnly = AutodocDevDamage(0.6, 0, 0, 0);
   AutodocDamageScanner.Classify(dentsOnly);
   t.Eq("damage.dentsOnly.needsSwap", dentsOnly.needsSwap, false);
 
   // Broken glass is fixed in place (verified in game), so it never forces a swap.
-  let glass = AutodocDamage.Make(1.0, 0, 0, 2);
+  let glass = AutodocDevDamage(1.0, 0, 0, 2);
   AutodocDamageScanner.Classify(glass);
   t.Eq("damage.glass.undamaged", glass.IsUndamaged(), false);
   t.Eq("damage.glass.needsSwap", glass.needsSwap, false);
@@ -105,10 +115,9 @@ public func AutodocSelfTestDamage(t: ref<AutodocTest>) -> Void {
   t.Eq("damage.countsMissing.knownAndGone", AutodocDamageScanner.CountsAsMissing(bumperF, present, true), true);
   t.Eq("damage.countsMissing.neverSeen", AutodocDamageScanner.CountsAsMissing(bumperF, present, false), false);
   t.Eq("damage.countsMissing.knownAndThere", AutodocDamageScanner.CountsAsMissing(bumperB, present, true), false);
-
 }
 
-// Task 4: per-car memory of which detachable parts it has when intact.
+// Per-car memory of which detachable parts it has when intact.
 public func AutodocSelfTestPartMemory(t: ref<AutodocTest>, system: ref<AutodocSystem>) -> Void {
   let key = AutodocSystem.PartKey(t"Autodoc.Test.car", n"BumperFront");
   system.ForgetPart(key);
@@ -122,7 +131,7 @@ public func AutodocSelfTestPartMemory(t: ref<AutodocTest>, system: ref<AutodocSy
   t.Eq("partMemory.forgotten", system.KnowsPart(key), false);
 }
 
-// Task 5: pricing.
+// Pricing.
 public func AutodocSelfTestPricing(t: ref<AutodocTest>) -> Void {
   t.Eq("price.quote.half", AutodocPricing.Quote(20000, 0.5, 0.75, false, 0.25), 7500);
   t.Eq("price.quote.haggled", AutodocPricing.Quote(20000, 0.5, 0.75, true, 0.25), 5625);
@@ -130,9 +139,9 @@ public func AutodocSelfTestPricing(t: ref<AutodocTest>) -> Void {
   t.Eq("price.quote.undamagedFree", AutodocPricing.Quote(20000, 0.0, 0.75, false, 0.25), 0);
 
   // A car missing only a door is never free.
-  t.Eq("price.factor.oneMissingPart", AutodocPricing.DamageFactor(AutodocDamage.Make(1.0, 1, 0, 0)), 0.08);
-  t.Eq("price.factor.wreckClamped", AutodocPricing.DamageFactor(AutodocDamage.Make(0.0, 4, 4, 0)), 1.0);
-  t.Eq("price.factor.undamaged", AutodocPricing.DamageFactor(AutodocDamage.Make(1.0, 0, 0, 0)), 0.0);
+  t.Eq("price.factor.oneMissingPart", AutodocPricing.DamageFactor(AutodocDevDamage(1.0, 1, 0, 0)), 0.08);
+  t.Eq("price.factor.wreckClamped", AutodocPricing.DamageFactor(AutodocDevDamage(0.0, 4, 4, 0)), 1.0);
+  t.Eq("price.factor.undamaged", AutodocPricing.DamageFactor(AutodocDevDamage(1.0, 0, 0, 0)), 0.0);
 
   // Value: user override > vanilla price > Virtual Car Dealer dealerPrice > horsepower estimate > type typical.
   let car = gamedataVehicleType.Car;
@@ -152,32 +161,25 @@ public func AutodocSelfTestPricing(t: ref<AutodocTest>) -> Void {
   t.Eq("value.typical.bike", AutodocPricing.ChooseValue(0, 0, 0, 0.0, bike), 66000);
 }
 
-// Task 6: eligibility (first failing check wins, in EAutodocBlock order).
+// Eligibility (first failing check wins, in EAutodocBlock order).
 public func AutodocSelfTestEligibility(t: ref<AutodocTest>) -> Void {
-  // FromFacts(isDriver, owned, speed, passengers, combat, heat, quest, summonUnavailable, swapNeeded)
-  t.Eq("elig.allGood", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.None));
-  t.Eq("elig.notOwned", EnumInt(AutodocEligibility.FromFacts(true, false, 0.0, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.NotOwned));
-  t.Eq("elig.moving", EnumInt(AutodocEligibility.FromFacts(true, true, 2.0, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.Moving));
-  t.Eq("elig.slowEnough", EnumInt(AutodocEligibility.FromFacts(true, true, 0.4, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.None));
-  t.Eq("elig.passengers", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 1, false, 0, false, false, false)), EnumInt(EAutodocBlock.Passengers));
-  t.Eq("elig.order.driverFirst", EnumInt(AutodocEligibility.FromFacts(false, false, 0.0, 0, false, 0, false, false, false)), EnumInt(EAutodocBlock.NotDriver));
-  t.Eq("elig.combat", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, true, 0, false, false, false)), EnumInt(EAutodocBlock.Combat));
-  t.Eq("elig.wanted", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 1, false, false, false)), EnumInt(EAutodocBlock.Wanted));
-  t.Eq("elig.quest", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 0, true, false, false)), EnumInt(EAutodocBlock.Quest));
-  // Summoning blocked only matters when the repair needs a swap.
-  t.Eq("elig.summon.swap", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 0, false, true, true)), EnumInt(EAutodocBlock.SummonRestricted));
-  t.Eq("elig.summon.inPlace", EnumInt(AutodocEligibility.FromFacts(true, true, 0.0, 0, false, 0, false, true, false)), EnumInt(EAutodocBlock.None));
-  // NotDriver and NotOwned are silent (no prompt, no line).
-  t.Eq("elig.silent.notOwned", AutodocEligibility.IsSilent(EAutodocBlock.NotOwned), true);
-  t.Eq("elig.silent.combat", AutodocEligibility.IsSilent(EAutodocBlock.Combat), false);
+  // FromFacts(isDriver, owned, moving, passengers, combat, heat, quest)
+  t.Eq("elig.allGood", EnumInt(AutodocEligibility.FromFacts(true, true, false, 0, false, 0, false)), EnumInt(EAutodocBlock.None));
+  t.Eq("elig.notOwned", EnumInt(AutodocEligibility.FromFacts(true, false, false, 0, false, 0, false)), EnumInt(EAutodocBlock.NotOwned));
+  t.Eq("elig.moving", EnumInt(AutodocEligibility.FromFacts(true, true, true, 0, false, 0, false)), EnumInt(EAutodocBlock.Moving));
+  t.Eq("elig.passengers", EnumInt(AutodocEligibility.FromFacts(true, true, false, 1, false, 0, false)), EnumInt(EAutodocBlock.Passengers));
+  t.Eq("elig.order.driverFirst", EnumInt(AutodocEligibility.FromFacts(false, false, false, 0, false, 0, false)), EnumInt(EAutodocBlock.NotDriver));
+  t.Eq("elig.combat", EnumInt(AutodocEligibility.FromFacts(true, true, false, 0, true, 0, false)), EnumInt(EAutodocBlock.Combat));
+  t.Eq("elig.wanted", EnumInt(AutodocEligibility.FromFacts(true, true, false, 0, false, 1, false)), EnumInt(EAutodocBlock.Wanted));
+  t.Eq("elig.quest", EnumInt(AutodocEligibility.FromFacts(true, true, false, 0, false, 0, true)), EnumInt(EAutodocBlock.Quest));
   // Dwell: ready after 1 s of continuous eligibility at 0.5 s ticks.
   t.Eq("dwell.ticks", AutodocBayWatcher.TicksToReady(), 2);
 }
 
-// Task 7: which prompt lines show and which are dimmed.
+// Which prompt lines show and which are dimmed.
 public func AutodocSelfTestPrompt(t: ref<AutodocTest>) -> Void {
   let s: AutodocPromptState;
-  s.price = 1000; s.canAfford = true; s.haggleShown = true; s.techOk = true;
+  s.price = 1000; s.canAfford = true; s.techOk = true;
   let lines = AutodocPrompt.Lines(s);
   t.Eq("prompt.full.count", ArraySize(lines), 3);
   t.Eq("prompt.full.first", EnumInt(lines[0]), EnumInt(EAutodocChoice.Repair));
@@ -188,7 +190,7 @@ public func AutodocSelfTestPrompt(t: ref<AutodocTest>) -> Void {
   let haggledLines = AutodocPrompt.Lines(s);
   t.Eq("prompt.haggled.count", ArraySize(haggledLines), 2);
   let n: AutodocPromptState;
-  n.nothingToFix = true; n.haggleShown = true;
+  n.nothingToFix = true;
   let nl = AutodocPrompt.Lines(n);
   t.Eq("prompt.nothing.count", ArraySize(nl), 2);
   t.Eq("prompt.nothing.first", EnumInt(nl[0]), EnumInt(EAutodocChoice.NothingToFix));
@@ -200,7 +202,7 @@ public func AutodocSelfTestPrompt(t: ref<AutodocTest>) -> Void {
   t.Eq("prompt.leave.alwaysOn", AutodocPrompt.IsEnabled(p, EAutodocChoice.Leave), true);
 }
 
-// Task 8: swap placement rules.
+// Swap placement rules.
 public func AutodocSelfTestSwap(t: ref<AutodocTest>) -> Void {
   t.Eq("swap.lift.first", AutodocSwap.Lift(1), 0.25);
   t.Eq("swap.lift.fourth", AutodocSwap.Lift(4), 0.5);
@@ -219,7 +221,7 @@ public func AutodocSelfTestSwap(t: ref<AutodocTest>) -> Void {
   t.Eq("swap.placed.far", AutodocSwap.IsPlaced(new Vector4(103.0, 200.0, 10.0, 1.0), bay), false);
 }
 
-// Task 9: what a confirmed repair does.
+// What a confirmed repair does.
 public func AutodocSelfTestSession(t: ref<AutodocTest>) -> Void {
   t.Eq("plan.inPlace", EnumInt(AutodocRepairSession.Plan(false, false, 1000, 500)), EnumInt(EAutodocPlan.InPlace));
   t.Eq("plan.swap", EnumInt(AutodocRepairSession.Plan(true, false, 1000, 500)), EnumInt(EAutodocPlan.Swap));

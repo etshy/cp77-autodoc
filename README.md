@@ -4,7 +4,7 @@ Drive one of your own cars or bikes into an Autodoc garage bay and stop. A dialo
 
 - **Fix her up.** The screen fades to black, you hear the ripperdoc at work, time moves on, and you open your eyes in a repaired car.
 - **Cut me a deal.** With enough Technical Ability you can haggle the price down once.
-- **Not today.** The offer won't come back until you drive out of the bay and in again.
+- **Not today.** The offer comes back once you leave the bay, or get out and back in.
 
 Prices follow the damage and the vehicle's value: vanilla price, a dealer mod's price, or an estimate from horsepower. Light damage is fixed in place. Missing parts, flat tyres, or a wreck get you a fresh copy of the same car, parked in the bay, with the same paint job.
 

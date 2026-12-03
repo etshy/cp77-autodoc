@@ -14,6 +14,11 @@ public abstract class AutodocBays {
     return 4.0;
   }
 
+  // Roads stack up in Night City: a car further above or below is on another level.
+  public static func MaxHeightGap() -> Float {
+    return 5.0;
+  }
+
   // Reads every bay listed in TweakDB flat Autodoc.Bays.list (see r6/tweaks/Autodoc/bays.yaml).
   // Entries with no position or a radius <= 0 are skipped with one log line each.
   public static func Load() -> array<AutodocBay> {
@@ -56,14 +61,15 @@ public abstract class AutodocBays {
     return true;
   }
 
-  // Index of the nearest bay whose flat (2D) distance to pos is within its radius; -1 if none.
+  // Index of the nearest bay on pos's level whose flat (2D) distance is within its radius; -1 if none.
   public static func FindAt(bays: array<AutodocBay>, pos: Vector4) -> Int32 {
     let best = -1;
     let bestDist = 0.0;
     let i = 0;
     while i < ArraySize(bays) {
       let d = Vector4.Distance2D(bays[i].position, pos);
-      if d <= bays[i].radius && (best == -1 || d < bestDist) {
+      let sameLevel = AbsF(bays[i].position.Z - pos.Z) <= AutodocBays.MaxHeightGap();
+      if sameLevel && d <= bays[i].radius && (best == -1 || d < bestDist) {
         best = i;
         bestDist = d;
       }

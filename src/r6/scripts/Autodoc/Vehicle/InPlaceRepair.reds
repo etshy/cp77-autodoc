@@ -3,10 +3,8 @@ module Autodoc
 // Repairs a vehicle without replacing it: health, dents, glass, tyres, smoke.
 // It cannot bring back detached parts (verified); those need a swap.
 //
-// Plain DestructionResetGrid/ToggleBrokenTire only fix the visuals: dents came back
-// after walking away and flats after save/load (verified 2026-12-01). The steps in
-// AutodocRepairInPlace also reset the stored destruction data and force the
-// persistent state to be saved — the approach Yet Another Repair Garage uses.
+// DestructionResetGrid alone only fixes the visuals: dents came back after walking
+// away. AutodocRepairInPlace also resets the stored destruction data and saves it.
 public abstract class AutodocInPlaceRepair {
   public static func Apply(gi: GameInstance, vehicle: wref<VehicleObject>) -> Void {
     if !IsDefined(vehicle) {

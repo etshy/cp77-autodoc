@@ -17,13 +17,13 @@ public static exec func AutodocGoToBay(gi: GameInstance, number: String) -> Void
     return;
   }
   let bay = bays[n - 1];
-  // Yaw 0 faces +Y; the car stands facing its yaw, so start 15 m behind it.
+  // Yaw 0 faces +Y. A bay's yaw faces its exit, so start 15 m out that way, looking in.
   let rad = Deg2Rad(bay.yaw);
   let forward = new Vector4(-SinF(rad), CosF(rad), 0.0, 0.0);
-  let start = bay.position - forward * 15.0;
+  let start = bay.position + forward * 15.0;
   start.Z += 0.5;
   let rot: EulerAngles;
-  rot.Yaw = bay.yaw;
+  rot.Yaw = bay.yaw + 180.0;
   let player = GetPlayer(gi);
   let vehicle: wref<VehicleObject>;
   let target: ref<GameObject> = player;

@@ -13,7 +13,6 @@ public struct AutodocPromptState {
   public let money: Int32;
   public let canAfford: Bool;
   public let nothingToFix: Bool;
-  public let haggleShown: Bool;
   public let haggleUsed: Bool;
   public let techRequired: Int32;
   public let techScore: Int32;
@@ -52,7 +51,7 @@ public class AutodocPrompt {
       ArrayPush(lines, EAutodocChoice.NothingToFix);
     } else {
       ArrayPush(lines, EAutodocChoice.Repair);
-      if state.haggleShown && !state.haggleUsed {
+      if !state.haggleUsed {
         ArrayPush(lines, EAutodocChoice.Haggle);
       }
     }
@@ -67,20 +66,6 @@ public class AutodocPrompt {
       case EAutodocChoice.Haggle: return state.techOk;
       case EAutodocChoice.NothingToFix: return false;
       default: return true;
-    }
-  }
-
-  public static func Show(gi: GameInstance, state: AutodocPromptState) -> Void {
-    let system = AutodocSystem.Get(gi);
-    if IsDefined(system) {
-      system.GetPrompt().Open(gi, state);
-    }
-  }
-
-  public static func Hide(gi: GameInstance) -> Void {
-    let system = AutodocSystem.Get(gi);
-    if IsDefined(system) {
-      system.GetPrompt().Close();
     }
   }
 

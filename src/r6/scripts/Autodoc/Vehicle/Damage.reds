@@ -6,17 +6,8 @@ public class AutodocDamage {
   public let detachedParts: Int32;
   public let flatTyres: Int32;
   public let brokenGlass: Int32;
-  // True when parts are missing: only a fresh garage copy fixes that.
+  // True for missing parts and flat tyres: only a fresh garage copy fixes those for good.
   public let needsSwap: Bool;
-
-  public static func Make(health: Float, detachedParts: Int32, flatTyres: Int32, brokenGlass: Int32) -> ref<AutodocDamage> {
-    let d = new AutodocDamage();
-    d.health = health;
-    d.detachedParts = detachedParts;
-    d.flatTyres = flatTyres;
-    d.brokenGlass = brokenGlass;
-    return d;
-  }
 
   public func IsUndamaged() -> Bool {
     return this.health >= 0.999 && this.detachedParts == 0 && this.flatTyres == 0 && this.brokenGlass == 0;
@@ -96,8 +87,6 @@ public abstract class AutodocDamageScanner {
     return true;
   }
 
-  // Swap = fresh garage copy. Needed for missing parts (in-place can't reattach) and
-  // flat tyres (an in-place fix comes back after save/load; verified 2026-12-01).
   // True for a part this car was seen with (known) whose components are all gone.
   public static func CountsAsMissing(partComponents: array<CName>, present: array<CName>, known: Bool) -> Bool {
     return known && AutodocDamageScanner.IsPartMissing(partComponents, present);
@@ -114,8 +103,7 @@ public abstract class AutodocDamageScanner {
     return present;
   }
 
-  // Remembers every detachable part the car has right now. Called when V gets in,
-  // so a car's intact parts are known before it is ever damaged.
+  // Remembers every detachable part the car has right now.
   public static func LearnParts(vehicle: wref<VehicleObject>) -> Void {
     if IsDefined(vehicle) {
       AutodocDamageScanner.WalkParts(vehicle, AutodocDamageScanner.PresentComponents(vehicle), true);
@@ -147,18 +135,9 @@ public abstract class AutodocDamageScanner {
     return missing;
   }
 
+  // Swap = fresh garage copy. Needed for missing parts (in-place can't reattach) and
+  // flat tyres (the game restores a flat fixed in place after save/load).
   public static func Classify(d: ref<AutodocDamage>) -> Void {
     d.needsSwap = d.detachedParts > 0 || d.flatTyres > 0;
   }
-}
-
-// Learn a car's intact parts whenever V gets into one of V's cars.
-@wrapMethod(VehicleComponent)
-protected cb func OnVehicleFinishedMountingEvent(evt: ref<VehicleFinishedMountingEvent>) -> Bool {
-  let result = wrappedMethod(evt);
-  let vehicle = this.GetVehicle();
-  if evt.isMounting && IsDefined(vehicle) && vehicle.IsPlayerVehicle() && vehicle.IsPlayerMounted() {
-    AutodocDamageScanner.LearnParts(vehicle);
-  }
-  return result;
 }

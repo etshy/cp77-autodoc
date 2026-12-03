@@ -1,6 +1,5 @@
 // DEV ONLY: Game.AutodocSwapHere() — swaps the car V drives for a fresh garage
-// copy in the same spot (the real Task 8 swap). Game.AutodocRespawn() is the old
-// name and does the same. Global module so CET sees them.
+// copy in the same spot (the real repair swap). Global module so CET sees them.
 import Autodoc.*
 
 public class AutodocDevSwapListener extends AutodocSwapListener {
@@ -21,8 +20,4 @@ public static exec func AutodocSwapHere(gi: GameInstance) -> Void {
   let yaw = vehicle.GetWorldYaw(); // same reading the spot scouting helper used
   let swap = AutodocSwap.Start(gi, vehicle, pos, yaw, new AutodocDevSwapListener());
   AutodocLog.Info("swapHere: " + (IsDefined(swap) ? "started" : "refused (see line above)"));
-}
-
-public static exec func AutodocRespawn(gi: GameInstance) -> Void {
-  AutodocSwapHere(gi);
 }

@@ -131,10 +131,6 @@ public class AutodocSwap {
     AutodocLog.Info("swap cancelled");
   }
 
-  public func IsFinished() -> Bool {
-    return this.finished;
-  }
-
   // Step 1: V out instantly. V stays where the game puts them on exit: no extra
   // teleport (a spot beside the car can be inside a wall in an enclosed bay).
   private func Begin(vehicle: wref<VehicleObject>) -> Void {

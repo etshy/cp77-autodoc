@@ -23,18 +23,16 @@ public abstract class AutodocEligibility {
     return 2.0; // m/s
   }
 
-  // Pure decision: first failing check wins. summonUnavailable only matters when
-  // the repair needs a swap (an in-place repair never calls the car).
-  public static func FromFacts(isDriver: Bool, owned: Bool, speed: Float, passengers: Int32, combat: Bool,
-                               heat: Int32, inQuest: Bool, summonUnavailable: Bool, swapNeeded: Bool) -> EAutodocBlock {
+  // Pure decision: first failing check wins.
+  public static func FromFacts(isDriver: Bool, owned: Bool, moving: Bool, passengers: Int32, combat: Bool,
+                               heat: Int32, inQuest: Bool) -> EAutodocBlock {
     if !isDriver { return EAutodocBlock.NotDriver; }
     if !owned { return EAutodocBlock.NotOwned; }
-    if speed > AutodocEligibility.MaxStoppedSpeed() { return EAutodocBlock.Moving; }
+    if moving { return EAutodocBlock.Moving; }
     if passengers > 0 { return EAutodocBlock.Passengers; }
     if combat { return EAutodocBlock.Combat; }
     if heat > 0 { return EAutodocBlock.Wanted; }
     if inQuest { return EAutodocBlock.Quest; }
-    if summonUnavailable && swapNeeded { return EAutodocBlock.SummonRestricted; }
     return EAutodocBlock.None;
   }
 
@@ -51,11 +49,6 @@ public abstract class AutodocEligibility {
       case EAutodocBlock.Quest: return "Quest";
       default: return "SummonRestricted";
     }
-  }
-
-  // Silent blocks: no prompt and no line at all (someone else's car, not driving).
-  public static func IsSilent(block: EAutodocBlock) -> Bool {
-    return Equals(block, EAutodocBlock.NotDriver) || Equals(block, EAutodocBlock.NotOwned);
   }
 
   // V's car: in the garage list, or flagged as V's by the game. Persistence mods
@@ -105,16 +98,13 @@ public abstract class AutodocEligibility {
     let passengers = AutodocEligibility.CountPassengers(gi, vehicle);
     let heat = Cast<Int32>(player.GetPreventionSystem().GetHeatStageAsInt());
     let inQuest = vehicle.IsInQuestOrScenePhysicsState() || PlayerPuppet.GetSceneTier(player) > 1;
-    let speed = AbsF(vehicle.GetCurrentSpeed());
-    if speed <= maxSpeed {
-      speed = 0.0;
-    }
+    let moving = AbsF(vehicle.GetCurrentSpeed()) > maxSpeed;
     let block = AutodocEligibility.FromFacts(vehicle.IsPlayerDriver(), AutodocEligibility.IsOwned(gi, vehicle),
-      speed, passengers, player.IsInCombat(), heat, inQuest, false, false);
+      moving, passengers, player.IsInCombat(), heat, inQuest);
     if !Equals(block, EAutodocBlock.None) {
       return block;
     }
-    // Only scan the damage when summoning is blocked (it decides whether that matters).
+    // Only a swap calls the car, so blocked summoning doesn't stop an in-place repair.
     if AutodocEligibility.IsSummonUnavailable(gi, player, vehicle)
        && AutodocDamageScanner.Scan(gi, vehicle).needsSwap {
       return EAutodocBlock.SummonRestricted;

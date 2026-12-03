@@ -9,7 +9,7 @@ import Autodoc.*
 public static exec func AutodocPromptTest(gi: GameInstance, mode: String) -> Void {
   let system = AutodocSystem.Get(gi);
   if Equals(mode, "hide") {
-    AutodocPrompt.Hide(gi);
+    system.GetPrompt().Close();
     AutodocLog.Info("promptTest: hidden");
     return;
   }
@@ -28,13 +28,12 @@ public static exec func AutodocPromptTest(gi: GameInstance, mode: String) -> Voi
   state.price = 12500;
   state.money = 50000;
   state.canAfford = true;
-  state.haggleShown = true;
   state.techRequired = 12;
   state.techScore = 15;
   state.techOk = true;
   if Equals(mode, "poor") { state.money = 900; state.canAfford = false; }
   if Equals(mode, "notech") { state.techScore = 5; state.techOk = false; }
   if Equals(mode, "nothing") { state.price = 0; state.nothingToFix = true; }
-  AutodocPrompt.Show(gi, state);
+  system.GetPrompt().Open(gi, state);
   AutodocLog.Info("promptTest: '" + mode + "' shown. Scroll + confirm; picks are logged as 'choice ...'.");
 }

@@ -8,8 +8,8 @@ public enum EAutodocPlan {
 }
 
 // One paid repair: the screen fades to black (ripperdoc install sound), the car is
-// fixed in place or swapped, money is taken, the clock moves on, the screen fades back. Money is only taken
-// once the car is actually fixed.
+// fixed in place or swapped, money is taken, the clock moves on, the screen fades
+// back. Money is only taken once the car is actually fixed.
 public class AutodocRepairSession extends AutodocSwapListener {
   private let gi: GameInstance;
   private let vehicle: wref<VehicleObject>;
@@ -42,17 +42,17 @@ public class AutodocRepairSession extends AutodocSwapListener {
     return this.active;
   }
 
-  // Returns false when the repair can't start (nothing charged, prompt state kept by caller).
+  // Returns false when the repair can't start (nothing charged).
   public func Begin(gi: GameInstance, vehicle: wref<VehicleObject>, bay: AutodocBay, price: Int32, haggled: Bool) -> Bool {
     let player = GetPlayer(gi);
     if !IsDefined(vehicle) || !IsDefined(player) {
       return false;
     }
-    let system = AutodocSystem.Get(gi);
     let damage = AutodocDamageScanner.Scan(gi, vehicle);
     let money = GameInstance.GetTransactionSystem(gi).GetItemQuantity(player, MarketSystem.Money());
     let restricted = damage.needsSwap && AutodocEligibility.IsSummonUnavailable(gi, player, vehicle);
-    switch AutodocRepairSession.Plan(damage.needsSwap, restricted, money, price) {
+    let due = AutodocSystem.Get(gi).GetSettings().freeRepairs ? 0 : price;
+    switch AutodocRepairSession.Plan(damage.needsSwap, restricted, money, due) {
       case EAutodocPlan.Blocked:
         AutodocLog.Info("repair refused: the car needs a swap and the game won't call it right now");
         AutodocNotify.Show(gi, AutodocText.Get("Autodoc-Msg-Blocked"));
@@ -78,6 +78,8 @@ public class AutodocRepairSession extends AutodocSwapListener {
       this.fade = new AutodocFade();
     }
     this.fade.Out(AutodocRepairSession.FadeOutSeconds());
+    // A save made now would keep V's car away and V unable to drive.
+    SaveLocksManager.RequestSaveLockAdd(gi, n"Autodoc");
     StatusEffectHelper.ApplyStatusEffect(player, AutodocRepairSession.Sound());
     StatusEffectHelper.ApplyStatusEffect(player, AutodocRepairSession.NoDriving());
     this.Next(damage.needsSwap ? n"Swap" : n"InPlace", AutodocRepairSession.FadeOutSeconds() + 0.2); // fully black first
@@ -173,6 +175,7 @@ public class AutodocRepairSession extends AutodocSwapListener {
     this.active = false;
     this.generation += 1;
     this.swap = null;
+    SaveLocksManager.RequestSaveLockRemove(this.gi, n"Autodoc");
     let player = GetPlayer(this.gi);
     if IsDefined(player) {
       StatusEffectHelper.RemoveStatusEffect(player, AutodocRepairSession.NoDriving());

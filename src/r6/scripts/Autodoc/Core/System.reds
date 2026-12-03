@@ -60,6 +60,8 @@ public class AutodocSystem extends ScriptableSystem {
   }
 
   public func StartWatching(vehicle: wref<VehicleObject>) -> Void {
+    // Its intact parts must be known before it is ever damaged.
+    AutodocDamageScanner.LearnParts(vehicle);
     this.watcher.Start(this.GetGameInstance(), vehicle);
   }
 
@@ -67,7 +69,7 @@ public class AutodocSystem extends ScriptableSystem {
     this.watcher.Stop(reason);
   }
 
-  // One status line in the log, for bug reports (CET console: Game.AutodocStatus()).
+  // A few status lines in the log, for bug reports (CET console: Game.AutodocStatus()).
   public func LogStatus() -> Void {
     let gi = this.GetGameInstance();
     let player = GetPlayer(gi);
@@ -133,6 +135,14 @@ public class AutodocSystem extends ScriptableSystem {
     this.ShowOffer();
   }
 
+  // bayIndex = the bay V's car is in now, -1 if none. Out of the quiet bay: it may offer again.
+  // OnBayLost isn't enough: it only comes after V had stopped in a bay.
+  public func OnDrivingElsewhere(bayIndex: Int32) -> Void {
+    if bayIndex != this.quietBay && !this.session.IsActive() {
+      this.quietBay = -1;
+    }
+  }
+
   // V drove off, got out, or became ineligible.
   public func OnBayLost() -> Void {
     AutodocLog.Info("bay lost");
@@ -155,8 +165,7 @@ public class AutodocSystem extends ScriptableSystem {
     state.price = AutodocPricing.Quote(value, AutodocPricing.DamageFactor(damage), this.settings.markup, haggled, this.settings.haggleDiscount);
     state.money = GameInstance.GetTransactionSystem(gi).GetItemQuantity(player, MarketSystem.Money());
     state.nothingToFix = state.price <= 0;
-    state.canAfford = state.money >= state.price;
-    state.haggleShown = true;
+    state.canAfford = this.settings.freeRepairs || state.money >= state.price;
     state.haggleUsed = haggled;
     state.techRequired = this.settings.haggleTechRequired;
     state.techScore = RPGManager.GetBuildScore(player, TweakDBInterface.GetPlayerBuildRecord(t"PlayerBuilds.Techie"));
@@ -187,7 +196,7 @@ public class AutodocSystem extends ScriptableSystem {
         this.StartRepair();
         break;
       default:
-        // Leave: hidden until V drives out of the bay and back in.
+        // Leave: hidden until V leaves the bay or gets out.
         this.quietBay = this.offerBay;
         this.prompt.Close();
     }
@@ -273,6 +282,7 @@ public class AutodocSystem extends ScriptableSystem {
     return ArrayContains(this.knownParts, key);
   }
 
+  // Used by the dev self-test to clean up after itself.
   public func ForgetPart(key: CName) -> Void {
     ArrayRemove(this.knownParts, key);
   }

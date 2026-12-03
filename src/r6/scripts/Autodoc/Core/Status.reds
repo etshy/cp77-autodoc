@@ -1,4 +1,4 @@
-// CET console: Game.AutodocStatus() writes one status line to the game log
+// CET console: Game.AutodocStatus() writes a few status lines to the game log
 // (bin\x64\plugins\cyber_engine_tweaks\gamelog.log), for bug reports.
 import Autodoc.*
 

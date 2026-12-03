@@ -94,71 +94,13 @@ public static exec func AutodocRepairHere(gi: GameInstance) -> Void {
   AutodocLog.Info("repair: applied (health updates a moment later; run Game.AutodocProbe() to recheck)");
 }
 
-// CET console: Game.AutodocTyres() — tyre state: physics flat index + each wheel's
-// flat/intact meshes from the model's record. Run it outside the car too
-// (Game.AutodocTyresNear() targets the last repaired/driven car within 30 m).
-func AutodocDevTyreDump(vehicle: wref<VehicleObject>) -> Void {
-  let wheels = vehicle as WheeledObject;
-  AutodocLog.Info("tyres-probe: " + TDBID.ToStringDEBUG(vehicle.GetRecordID())
-    + " flatTireIndex=" + (IsDefined(wheels) ? IntToString(wheels.GetFlatTireIndex()) : "n/a"));
-  let present: array<CName>;
-  let enabled: array<Bool>;
-  for c in vehicle.GetComponents() {
-    ArrayPush(present, c.GetName());
-    ArrayPush(enabled, c.IsEnabled());
-  }
-  let record = TweakDBInterface.GetVehicleRecord(vehicle.GetRecordID());
-  if !IsDefined(record) || !IsDefined(record.Destruction()) {
-    AutodocLog.Info("tyres-probe: no destruction record");
-    return;
-  }
-  let list: array<wref<VehicleDestructibleWheel_Record>>;
-  record.Destruction().Wheels(list);
-  for w in list {
-    let fi = ArrayFindFirst(present, w.Flat());
-    let ii = ArrayFindFirst(present, w.Intact());
-    AutodocLog.Info("tyres-probe: wheel " + NameToString(w.Name())
-      + " flat=" + NameToString(w.Flat()) + (fi >= 0 ? (enabled[fi] ? "(on)" : "(off)") : "(absent)")
-      + " intact=" + NameToString(w.Intact()) + (ii >= 0 ? (enabled[ii] ? "(on)" : "(off)") : "(absent)"));
-  }
-}
-
 func AutodocDevNearestOwnCar(gi: GameInstance) -> wref<VehicleObject> {
   let vehicle = AutodocDevCar(gi);
   if IsDefined(vehicle) { return vehicle; }
   let target = GameInstance.GetTargetingSystem(gi).GetLookAtObject(GetPlayer(gi), false, false) as VehicleObject;
   if IsDefined(target) { return target; }
-  AutodocLog.Info("tyres-probe: sit in the car or look at it");
+  AutodocLog.Info("quote: sit in the car or look at it");
   return null;
-}
-
-public static exec func AutodocTyres(gi: GameInstance) -> Void {
-  let vehicle = AutodocDevNearestOwnCar(gi);
-  if IsDefined(vehicle) { AutodocDevTyreDump(vehicle); }
-}
-
-// Experimental: switch each wheel's meshes to intact by hand, then dump.
-public static exec func AutodocTyreMeshFix(gi: GameInstance) -> Void {
-  let vehicle = AutodocDevNearestOwnCar(gi);
-  if !IsDefined(vehicle) { return; }
-  let record = TweakDBInterface.GetVehicleRecord(vehicle.GetRecordID());
-  if !IsDefined(record) || !IsDefined(record.Destruction()) { return; }
-  let list: array<wref<VehicleDestructibleWheel_Record>>;
-  record.Destruction().Wheels(list);
-  for c in vehicle.GetComponents() {
-    for w in list {
-      if Equals(c.GetName(), w.Flat()) { c.Toggle(false); }
-      if Equals(c.GetName(), w.Intact()) { c.Toggle(true); }
-    }
-  }
-  let wheels = vehicle as WheeledObject;
-  let t = 0u;
-  while IsDefined(wheels) && t < 4u {
-    wheels.ToggleBrokenTire(t, false);
-    t += 1u;
-  }
-  AutodocLog.Info("tyres-probe: mesh fix applied");
-  AutodocDevTyreDump(vehicle);
 }
 
 // CET console: Game.AutodocQuote() — value sources and repair price for the car
