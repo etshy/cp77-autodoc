@@ -78,7 +78,7 @@ public abstract class AutodocEligibility {
       }
     }
     let type = IsDefined(vehicle as BikeObject) ? gamedataVehicleType.Bike : gamedataVehicleType.Car;
-    if GameInstance.GetVehicleSystem(gi).IsPlayerVehicleOnCooldown(type, vehicle.GetRecordID()) {
+    if IsDefined(vehicle) && GameInstance.GetVehicleSystem(gi).IsPlayerVehicleOnCooldown(type, vehicle.GetRecordID()) {
       return "car on cooldown";
     }
     return "";
