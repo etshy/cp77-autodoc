@@ -17,6 +17,7 @@ Bays show on the world map, under **Services** and under **Custom › Autofixer*
 - [Codeware](https://www.nexusmods.com/cyberpunk2077/mods/7780)
 - [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197)
 - [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885)
+- [ArchiveXL](https://www.nexusmods.com/cyberpunk2077/mods/4198) (needed by Mod Settings)
 
 Tested on Cyberpunk 2077 2.5.
 
